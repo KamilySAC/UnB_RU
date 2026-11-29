@@ -56,9 +56,17 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+<<<<<<< HEAD
   gem "rspec-rails"     # keep this one
   gem "rubycritic", require: false
   gem "factory_bot_rails"
+=======
+
+  # Gemas da Sprint 3: complexidade (ABC Score), cobertura (> 90%) e documentação
+  gem "rubycritic", require: false # calcula abc score que precisa ser < 20
+  gem "simplecov", require: false # calcula cobertura > 90%
+  gem "rdoc", require: false # gera documentação
+>>>>>>> origin/Sprint_3
 end
 
 gem "cucumber-rails", require: false
