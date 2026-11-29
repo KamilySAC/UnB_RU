@@ -1,9 +1,5 @@
-# frozen_string_literal: true
-
-# A top-up (recarga) made by a student via PIX or credit card.
-#
-# Each recarga belongs to a student and must have a positive value,
-# a valid payment form, a valid status, and a date.
+# Representa uma operação financeira de adição de créditos (via PIX ou Cartão de crédito)
+# vinculada à conta de um estudante no Restaurante Universitário.
 class Recarga < ApplicationRecord
   # Accepted payment methods.
   FORMAS = [ "PIX", "Cartão de crédito" ].freeze
