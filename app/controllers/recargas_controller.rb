@@ -11,36 +11,63 @@ class RecargasController < ApplicationController
   # @return [void]
   def new; end
 
-  # Generates a PIX token and QR-code payload for the requested amount.
+  # Creates a pending PIX recarga and redirects to its refresh-safe show page.
   #
-  # Stores +pix_valor+ and +pix_token+ in the session so that
-  # +confirmar_pix+ can validate the confirmation.
+  # Stores the recarga id and PIX token in session so +confirmar_pix+ can
+  # validate the confirmation.
   #
   # @return [void]
   def create_pix
-    @valor = valor_param
-    @token = SecureRandom.hex(6)
-    session[:pix_valor] = @valor
-    session[:pix_token] = @token
+    valor = valor_param
+    token = SecureRandom.hex(6)
+
+    recarga = current_estudante.recargas.create!(
+      valor: valor,
+      forma: "PIX",
+      status: "Pendente",
+      data: Date.today
+    )
+
+    session[:pix_recarga_id] = recarga.id
+    session[:pix_token]      = token
+
+    redirect_to recarga_pix_show_path(recarga)
+  end
+
+  # Renders the PIX page (GET, refresh-safe) for a pending recarga.
+  #
+  # @return [void]
+  def show_pix
+    @recarga = current_estudante.recargas.find_by(id: session[:pix_recarga_id])
+    return redirect_to(recarga_path, alert: t(".invalid")) unless @recarga
+
+    @valor = @recarga.valor
+    @token = session[:pix_token]
     render :pix
   end
 
   # Confirms a PIX recharge using the token stored in session.
   #
-  # On success, credits the student's balance and redirects with a notice.
-  # On failure (invalid token or zero value), redirects with an alert.
+  # On success, marks the pending recarga as Aprovada and credits the balance.
+  # On failure, redirects with an alert.
   #
   # @return [void]
   def confirmar_pix
-    valor = session.delete(:pix_valor)
-    ok    = token_valido?(params[:token]) && valor.to_f.positive?
+    recarga = current_estudante.recargas.find_by(id: session.delete(:pix_recarga_id))
+    token   = session.delete(:pix_token)
+
+    ok = recarga && token && params[:token] == token && recarga.valor.to_f.positive?
 
     if ok
-      registrar_recarga(valor, "PIX")
+      recarga.transaction do
+        recarga.update!(status: "Aprovada")
+        current_estudante.update!(saldo: (current_estudante.saldo + recarga.valor).round(2))
+      end
       flash[:notice] = t(".success")
     else
-      flash[:alert]  = t(".invalid")
+      flash[:alert] = t(".invalid")
     end
+
     redirect_to dashboard_path
   end
 
@@ -56,7 +83,7 @@ class RecargasController < ApplicationController
       registrar_recarga(valor, "Cartão de crédito")
       flash[:notice] = t(".success")
     else
-      flash[:alert]  = t(".invalid")
+      flash[:alert] = t(".invalid")
     end
     redirect_to dashboard_path
   end
@@ -66,12 +93,6 @@ class RecargasController < ApplicationController
   # @return [Float] the submitted value parsed from "1,50" or "1.50"
   def valor_param
     params[:valor].to_s.tr(",", ".").to_f
-  end
-
-  # @param token [String, nil]
-  # @return [Boolean] true when the token matches the one stored in session
-  def token_valido?(token)
-    token.present? && token == session.delete(:pix_token)
   end
 
   # @return [Boolean] minimal validation for card number, CVV and value
