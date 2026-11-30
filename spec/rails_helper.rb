@@ -1,10 +1,7 @@
-<<<<<<< HEAD
 # spec/rails_helper.rb
-=======
 require "simplecov"
 SimpleCov.start "rails"
 
->>>>>>> origin/Sprint_3
 require "spec_helper"
 
 ENV["RAILS_ENV"] ||= "test"
