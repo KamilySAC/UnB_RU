@@ -12,7 +12,6 @@ RSpec.describe "Terminal de Validação", type: :request do
 
   let!(:restaurante) do
     Restaurante.create!(
-      codigo: "RU-DARCY",
       nome: "RU Darcy Ribeiro",
       capacidade_por_hora: 500,
       total_pisos: 2
@@ -21,7 +20,6 @@ RSpec.describe "Terminal de Validação", type: :request do
 
   let!(:catraca) do
     restaurante.catracas.create!(
-      codigo: "CAT-01",
       nome: "Catraca Principal",
       piso: 1,
       status: :online
