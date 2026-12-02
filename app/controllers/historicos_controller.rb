@@ -8,8 +8,8 @@ class HistoricosController < ApplicationController
   # Pode definir +flash[:alert]+, redirecionar para +root_path+ ou iniciar o download do PDF no navegador.
   #
   # @return [void] envia o binário +application/pdf+ (+historico_estudante.pdf+) com status +200 OK+ quando há movimentações,
-  #   renderiza texto simples com status +422 Unprocessable Entity+ quando não há movimentações no mês
-  #   ou redireciona (+302+) para +root_path+ caso não exista estudante autenticado.
+  #   renderiza a view +dashboard/show+ com notificação em +flash.now[:alert]+ e status +422 Unprocessable Content+
+  #   quando não há movimentações no mês ou redireciona (+302+) para +root_path+ caso não exista estudante autenticado.
   def exportar_pdf
     estudante = current_estudante
 
@@ -30,13 +30,20 @@ class HistoricosController < ApplicationController
         type: "application/pdf", # define o tipo de arquivo
         disposition: "attachment" # força o download
     else
-      # caminho triste: sem movimentações no mês atual - nenhum download e exibe mensagem
-      flash[:alert] = "Não há movimentações registradas no mês atual."
-      render plain: "Não há movimentações registradas no mês atual", status: :unprocessable_entity
+      # caminho triste: sem movimentações no mês atual - exibe notificação no próprio dashboard
+      renderizar_sem_movimentacoes(estudante)
     end
   end
 
   private
+
+  # exibe o dashboard com alerta quando não há movimentações no mês atual
+  def renderizar_sem_movimentacoes(estudante)
+    @estudante = estudante
+    @cardapio = CardapioAtual.new
+    flash.now[:alert] = "Não há movimentações registradas no mês atual."
+    render "dashboard/show", status: :unprocessable_content
+  end
 
   # retorna o estudante autenticado na sessão (ou primeiro para testes)
   def current_estudante
