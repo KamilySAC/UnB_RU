@@ -1,4 +1,4 @@
-# frozen_string_literal: true
+#  frozen_string_literal: true
 
 # Provides read-only views over a student's history: recharges and meals,
 # with optional date filtering and totals.
