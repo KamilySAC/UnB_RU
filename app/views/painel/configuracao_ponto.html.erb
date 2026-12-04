@@ -1,9 +1,42 @@
 <% content_for :title, "Configuração de Ponto de Acesso" %>
 
-<main class="container">
-  <h1>Configuração de Ponto de Acesso</h1>
+<main class="history-page">
+  <section class="history-heading">
+    <div>
+      <p class="eyebrow">Operação do terminal</p>
+      <h1>Configuração de Ponto de Acesso</h1>
+      <p class="history-subtitle">Sessão ativa do operador no sistema de controle do RU.</p>
+    </div>
+    <%= link_to "Abrir Terminal", terminal_validacao_path, class: "button button-primary" %>
+  </section>
 
-  <p>Funcionário autenticado</p>
-  <p id="funcionario-nome"><%= funcionario_atual.nome %></p>
-  <p>Matrícula SIAPE: <%= funcionario_atual.matricula_siape %></p>
+  <section class="terminal-card" aria-labelledby="titulo-operador">
+    <div class="section-title">
+      <h2 id="titulo-operador">Funcionário autenticado</h2>
+    </div>
+
+    <dl class="terminal-detalhes">
+      <div>
+        <dt>Nome</dt>
+        <dd id="funcionario-nome"><%= funcionario_atual.nome %></dd>
+      </div>
+
+      <div>
+        <dt>Matrícula SIAPE</dt>
+        <dd><%= funcionario_atual.matricula_siape %></dd>
+      </div>
+
+      <div>
+        <dt>Perfil</dt>
+        <dd><%= funcionario_atual.papel.humanize %></dd>
+      </div>
+
+      <% if funcionario_atual.usuario.present? %>
+        <div>
+          <dt>Usuário</dt>
+          <dd><%= funcionario_atual.usuario %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
 </main>

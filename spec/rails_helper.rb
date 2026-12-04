@@ -26,7 +26,7 @@ RSpec.configure do |config|
 
   # DatabaseCleaner será responsável pela limpeza do banco.
   config.use_transactional_fixtures = false
-
+  config.include FactoryBot::Syntax::Methods
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
 

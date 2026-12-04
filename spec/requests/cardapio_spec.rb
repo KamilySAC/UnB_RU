@@ -24,7 +24,7 @@ RSpec.describe "Cardápio na página inicial do estudante", type: :request do
 
   before do
     Estudante.create!(matricula: "250000010", nome: "Ana Sarah Nagata", password: "senha123")
-    Restaurante.create!(codigo: "RU-01", nome: "RU Darcy Ribeiro", total_pisos: 1)
+    Restaurante.create!(nome: "RU Darcy Ribeiro", total_pisos: 1)
     File.write(arquivo, cardapio_json.to_json)
     CardapioAtual.arquivo = arquivo
     post login_path, params: { matricula: "250000010", senha: "senha123" }
@@ -59,13 +59,13 @@ RSpec.describe "Cardápio na página inicial do estudante", type: :request do
   end
 
   context "quando não há cardápio para a refeição atual" do
-    it "informa a indisponibilidade fora do horário de funcionamento" do
+    it "fora do horário, não abre nenhuma refeição automaticamente" do
       travel_to Time.find_zone!("Brasilia").local(2026, 11, 16, 3, 0) do
         get dashboard_path
       end
 
-      expect(response.body).to include(CardapioAtual::MSG_INDISPONIVEL)
-      expect(response.body).not_to include("Frango assado com manjericão")
+      expect(response.body).to include("Frango assado com manjericão")
+      expect(response.body).not_to match(/<details[^>]*\sopen>/)
     end
 
     it "informa a indisponibilidade quando o dia não tem cardápio" do

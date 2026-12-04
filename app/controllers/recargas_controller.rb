@@ -60,6 +60,7 @@ class RecargasController < ApplicationController
     else
       flash[:alert] = t(".invalid")
     end
+
     redirect_to dashboard_path
   end
 

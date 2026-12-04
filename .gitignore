@@ -18,3 +18,12 @@ tmp/cache/bootsnap/*
 # Ignore master key
 /config/master.key
 /config/credentials/*.key
+
+/doc/
+/.yardoc/
+/coverage/
+
+# Artefatos de documentação e cobertura (não versionar)
+/doc/
+/.yardoc/
+/coverage/

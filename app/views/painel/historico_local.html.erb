@@ -1,18 +1,38 @@
 <% content_for :title, "Histórico Local" %>
 
-<main class="container">
-  <h1>Histórico Local</h1>
+<main class="history-page">
+  <section class="history-heading">
+    <div>
+      <p class="eyebrow">Consulta por catraca</p>
+      <h1>Histórico Local</h1>
+      <p class="history-subtitle">Selecione uma catraca para consultar os registros e filtros de acesso.</p>
+    </div>
+    <%= link_to "Gerenciar Restaurantes e Catracas", restaurantes_path, class: "button button-secondary" %>
+  </section>
 
-  <% if @catracas.any? %>
-    <ul>
-      <% @catracas.each do |catraca| %>
-        <li>
-          <%= catraca.restaurante.nome %> - <%= catraca.nome %>
-          <%= link_to "Ver histórico", catraca_acessos_path(catraca) %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>Nenhuma catraca cadastrada.</p>
-  <% end %>
+  <section class="units-section" aria-labelledby="titulo-catracas-locais">
+    <div class="section-title">
+      <h2 id="titulo-catracas-locais">Catracas disponíveis</h2>
+      <span><%= @catracas.size %> cadastrada(s)</span>
+    </div>
+
+    <% if @catracas.any? %>
+      <div class="turnstile-grid">
+        <% @catracas.each do |catraca| %>
+          <article class="turnstile-card">
+            <div>
+              <strong><%= catraca.restaurante.nome %> — <%= catraca.nome %></strong>
+              <span class="status status-<%= catraca.status %>"><i></i><%= catraca.status.humanize %> · Piso <%= catraca.piso %></span>
+            </div>
+            <%= link_to "Ver histórico", catraca_acessos_path(catraca), class: "button button-primary button-small" %>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="history-empty">
+        <strong>Nenhuma catraca cadastrada.</strong>
+        <span>Cadastre um restaurante e suas catracas para acompanhar o histórico local.</span>
+      </div>
+    <% end %>
+  </section>
 </main>
