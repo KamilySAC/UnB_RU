@@ -18,6 +18,9 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 
+# Carrega todos os helpers de spec/support (inclui AuthHelpers).
+Dir[Rails.root.join("spec/support/**/*.rb")].sort.each { |f| require f }
+
 RSpec.configure do |config|
   config.fixture_paths = [ Rails.root.join("spec/fixtures") ]
 
@@ -34,13 +37,11 @@ RSpec.configure do |config|
   # em todos os specs (models, controllers, requests, etc.).
   config.include FactoryBot::Syntax::Methods
 
-  # Devise: disponibiliza `sign_in` / `sign_out` em specs de controller.
-  # Se o projeto usa Devise (o spec chama `sign_in estudante`), esta linha é
-  # necessária. Se não usar Devise, pode remover o bloco abaixo.
-  if defined?(Devise)
-    config.include Devise::Test::ControllerHelpers, type: :controller
-    config.include Devise::Test::IntegrationHelpers, type: :request
-  end
+  # Autenticação: usa o helper próprio do projeto (AuthHelpers), que define
+  # `sign_in`/`sign_out` de forma compatível com o mecanismo real de login.
+  # Se o projeto usar Devise, veja a alternativa comentada no final.
+  config.include AuthHelpers, type: :controller
+  config.include AuthHelpers, type: :request
 
   # ---------------------------------------------------------------------------
   # DatabaseCleaner

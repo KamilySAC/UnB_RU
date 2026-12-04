@@ -71,7 +71,7 @@ group :test do
 
   # Test doubles / fixtures
   gem "factory_bot_rails"
-
+  gem "rails-controller-testing"
   # DB cleanup (usado em spec/rails_helper.rb via require "database_cleaner/active_record")
   gem "database_cleaner-active_record"
 
