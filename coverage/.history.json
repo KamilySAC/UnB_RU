@@ -1,0 +1,385 @@
+{
+  "simplecov_history": {
+    "format_version": 1,
+    "entries": [
+      {
+        "created_at": "2026-12-04T16:13:49Z",
+        "branch": "extrato_recarga_refatoraacao",
+        "commit": "3ea99acd4e153234dd5e9f568e7e06562b83e69b",
+        "totals": {
+          "line": 0.0
+        },
+        "groups": {
+          "Controllers": {
+            "line": 0.0
+          },
+          "Helpers": {
+            "line": 0.0
+          },
+          "Jobs": {
+            "line": 0.0
+          },
+          "Mailers": {
+            "line": 0.0
+          },
+          "Models": {
+            "line": 0.0
+          },
+          "Ungrouped": {
+            "line": 0.0
+          }
+        },
+        "files": {
+          "app/controllers/acessos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/application_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/catracas_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/concerns/autenticacao.rb": {
+            "line": 0.0
+          },
+          "app/controllers/dashboard_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/estudantes_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/extratos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/funcionario_sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historico_global_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historicos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/home_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/painel_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/recargas_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/restaurantesController.rb": {
+            "line": 0.0
+          },
+          "app/controllers/sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/helpers/application_helper.rb": {
+            "line": 0.0
+          },
+          "app/helpers/historico_global_helper.rb": {
+            "line": 0.0
+          },
+          "app/jobs/application_job.rb": {
+            "line": 0.0
+          },
+          "app/mailers/application_mailer.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso_catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/application_record.rb": {
+            "line": 0.0
+          },
+          "app/models/catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/estudante.rb": {
+            "line": 0.0
+          },
+          "app/models/funcionario.rb": {
+            "line": 0.0
+          },
+          "app/models/recarga.rb": {
+            "line": 0.0
+          },
+          "app/models/refeicao.rb": {
+            "line": 0.0
+          },
+          "app/models/restaurante.rb": {
+            "line": 0.0
+          },
+          "app/services/cadastro_estudante.rb": {
+            "line": 0.0
+          },
+          "app/services/cardapio_atual.rb": {
+            "line": 0.0
+          },
+          "app/services/gerador_historico_pdf.rb": {
+            "line": 0.0
+          },
+          "app/services/historico_global.rb": {
+            "line": 0.0
+          }
+        }
+      },
+      {
+        "created_at": "2026-12-04T16:18:18Z",
+        "branch": "extrato_recarga_refatoraacao",
+        "commit": "3ea99acd4e153234dd5e9f568e7e06562b83e69b",
+        "totals": {
+          "line": 22.27
+        },
+        "groups": {
+          "Controllers": {
+            "line": 33.21
+          },
+          "Helpers": {
+            "line": 55.55
+          },
+          "Jobs": {
+            "line": 0.0
+          },
+          "Mailers": {
+            "line": 0.0
+          },
+          "Models": {
+            "line": 32.53
+          },
+          "Ungrouped": {
+            "line": 0.0
+          }
+        },
+        "files": {
+          "app/controllers/acessos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/application_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/catracas_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/concerns/autenticacao.rb": {
+            "line": 44.0
+          },
+          "app/controllers/dashboard_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/estudantes_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/extratos_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/funcionario_sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historico_global_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historicos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/home_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/painel_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/recargas_controller.rb": {
+            "line": 97.5
+          },
+          "app/controllers/restaurantesController.rb": {
+            "line": 0.0
+          },
+          "app/controllers/sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/helpers/application_helper.rb": {
+            "line": 100.0
+          },
+          "app/helpers/historico_global_helper.rb": {
+            "line": 50.0
+          },
+          "app/jobs/application_job.rb": {
+            "line": 0.0
+          },
+          "app/mailers/application_mailer.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso_catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/application_record.rb": {
+            "line": 100.0
+          },
+          "app/models/catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/estudante.rb": {
+            "line": 90.47
+          },
+          "app/models/funcionario.rb": {
+            "line": 0.0
+          },
+          "app/models/recarga.rb": {
+            "line": 82.35
+          },
+          "app/models/refeicao.rb": {
+            "line": 100.0
+          },
+          "app/models/restaurante.rb": {
+            "line": 0.0
+          },
+          "app/services/cadastro_estudante.rb": {
+            "line": 0.0
+          },
+          "app/services/cardapio_atual.rb": {
+            "line": 0.0
+          },
+          "app/services/gerador_historico_pdf.rb": {
+            "line": 0.0
+          },
+          "app/services/historico_global.rb": {
+            "line": 0.0
+          }
+        }
+      },
+      {
+        "created_at": "2026-12-04T16:19:16Z",
+        "branch": "extrato_recarga_refatoraacao",
+        "commit": "3ea99acd4e153234dd5e9f568e7e06562b83e69b",
+        "totals": {
+          "line": 22.27
+        },
+        "groups": {
+          "Controllers": {
+            "line": 33.21
+          },
+          "Helpers": {
+            "line": 55.55
+          },
+          "Jobs": {
+            "line": 0.0
+          },
+          "Mailers": {
+            "line": 0.0
+          },
+          "Models": {
+            "line": 32.53
+          },
+          "Ungrouped": {
+            "line": 0.0
+          }
+        },
+        "files": {
+          "app/controllers/acessos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/application_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/catracas_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/concerns/autenticacao.rb": {
+            "line": 44.0
+          },
+          "app/controllers/dashboard_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/estudantes_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/extratos_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/funcionario_sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historico_global_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/historicos_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/home_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/painel_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/recargas_controller.rb": {
+            "line": 97.5
+          },
+          "app/controllers/restaurantesController.rb": {
+            "line": 0.0
+          },
+          "app/controllers/sessions_controller.rb": {
+            "line": 0.0
+          },
+          "app/helpers/application_helper.rb": {
+            "line": 100.0
+          },
+          "app/helpers/historico_global_helper.rb": {
+            "line": 50.0
+          },
+          "app/jobs/application_job.rb": {
+            "line": 0.0
+          },
+          "app/mailers/application_mailer.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso.rb": {
+            "line": 0.0
+          },
+          "app/models/acesso_catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/application_record.rb": {
+            "line": 100.0
+          },
+          "app/models/catraca.rb": {
+            "line": 0.0
+          },
+          "app/models/estudante.rb": {
+            "line": 90.47
+          },
+          "app/models/funcionario.rb": {
+            "line": 0.0
+          },
+          "app/models/recarga.rb": {
+            "line": 82.35
+          },
+          "app/models/refeicao.rb": {
+            "line": 100.0
+          },
+          "app/models/restaurante.rb": {
+            "line": 0.0
+          },
+          "app/services/cadastro_estudante.rb": {
+            "line": 0.0
+          },
+          "app/services/cardapio_atual.rb": {
+            "line": 0.0
+          },
+          "app/services/gerador_historico_pdf.rb": {
+            "line": 0.0
+          },
+          "app/services/historico_global.rb": {
+            "line": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

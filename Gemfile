@@ -76,6 +76,7 @@ group :test do
   gem "shoulda-matchers", "~> 6.0"
   gem "selenium-webdriver"
   gem "simplecov", require: false
+  gem 'rails-controller-testing'
 end
 
 gem "prawn", "~> 2.4"

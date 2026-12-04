@@ -1,67 +1,123 @@
-# spec/controllers/extratos_controller_spec.rb
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe ExtratosController, type: :controller do
   let(:estudante) { create(:estudante) }
 
-  before do
-    session[:estudante_id] = estudante.id
-  end
+  before { logar_como(estudante) }
 
   describe "GET #recargas" do
-    context "happy path — com filtro de data" do
-      before do
-        create(:recarga, estudante: estudante, data: Date.new(2025, 1, 10), valor: 20.0)
-        create(:recarga, estudante: estudante, data: Date.new(2025, 2, 10), valor: 30.0)
-      end
+    it "lista apenas recargas aprovadas do estudante" do
+      aprovada = create(:recarga, estudante: estudante, valor: 50, status: "Aprovada")
+      create(:recarga, :pendente, estudante: estudante, valor: 999)
+      create(:recarga, :recusada, estudante: estudante, valor: 888)
+      create(:recarga, valor: 777) # de outro estudante
 
-      it "filtra pelo período e calcula o total" do
-        get :recargas, params: { inicio: "01/01/2025", fim: "31/01/2025" }
-        expect(assigns(:recargas).size).to eq(1)
-        expect(assigns(:total)).to eq(20.0)
-      end
+      get :recargas
+
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:recargas)).to contain_exactly(aprovada)
+      expect(assigns(:total)).to eq(50.0)
     end
 
-    context "sad path — data inválida" do
-      before do
-        create(:recarga, estudante: estudante, valor: 10.0)
-      end
+    it "não soma recargas pendentes no total" do
+      create(:recarga, estudante: estudante, valor: 10, status: "Pendente")
+      create(:recarga, estudante: estudante, valor: 50, status: "Aprovada")
 
-      it "ignora a data inválida e retorna todas as recargas" do
-        get :recargas, params: { inicio: "data-invalida" }
-        expect(assigns(:recargas).size).to eq(1)
-      end
+      get :recargas
+
+      expect(assigns(:total)).to eq(50.0)
+    end
+
+    it "total é 0 quando não há recargas" do
+      get :recargas
+      expect(assigns(:total)).to eq(0)
+    end
+
+    it "filtra por intervalo de datas válido" do
+      dentro = create(:recarga, estudante: estudante, data: Date.new(2024, 6, 1))
+      create(:recarga, estudante: estudante, data: Date.new(2023, 1, 1))
+
+      get :recargas, params: { inicio: "01/01/2024", fim: "31/12/2024" }
+
+      expect(assigns(:recargas)).to contain_exactly(dentro)
+    end
+
+    it "ignora datas inválidas (parse_date rescue)" do
+      create(:recarga, estudante: estudante, valor: 20)
+
+      get :recargas, params: { inicio: "99/99/9999", fim: "abc" }
+
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:total)).to eq(20.0)
     end
   end
 
   describe "GET #refeicoes" do
-    context "happy path — com filtro de data" do
-      before do
-        create(:refeicao, estudante: estudante, data: Date.new(2025, 1, 10), valor: 5.0)
-        create(:refeicao, estudante: estudante, data: Date.new(2025, 2, 10), valor: 7.0)
-      end
+    it "lista refeições do estudante e calcula o total" do
+      create(:refeicao, estudante: estudante, valor: 10)
+      create(:refeicao, estudante: estudante, valor: 5.5)
 
-      it "filtra pelo período e calcula o total" do
-        get :refeicoes, params: { inicio: "01/01/2025", fim: "31/01/2025" }
-        expect(assigns(:refeicoes).size).to eq(1)
-        expect(assigns(:total)).to eq(5.0)
-      end
+      get :refeicoes
+
+      expect(assigns(:total)).to eq(15.5)
+    end
+
+    it "total é 0 quando não há refeições" do
+      get :refeicoes
+      expect(assigns(:total)).to eq(0)
     end
   end
 
   describe "GET #detalhe_recarga" do
-    let!(:recarga) { create(:recarga, estudante: estudante) }
-
-    it "happy path — encontra a recarga" do
+    it "mostra recarga aprovada do próprio estudante" do
+      recarga = create(:recarga, estudante: estudante, status: "Aprovada")
       get :detalhe_recarga, params: { id: recarga.id }
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:recarga)).to eq(recarga)
     end
 
-    it "sad path — recarga de outro estudante" do
-      outra_recarga = create(:recarga) # pertence a outro estudante
+    it "não encontra recarga de outro estudante (IDOR)" do
+      alheia = create(:recarga) # outro estudante
       expect {
-        get :detalhe_recarga, params: { id: outra_recarga.id }
+        get :detalhe_recarga, params: { id: alheia.id }
       }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it "não encontra recarga pendente" do
+      pendente = create(:recarga, :pendente, estudante: estudante)
+      expect {
+        get :detalhe_recarga, params: { id: pendente.id }
+      }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  describe "GET #painel" do
+    it "aba default é recargas" do
+      get :painel
+      expect(assigns(:aba)).to eq("recargas")
+    end
+
+    it "aceita aba refeicoes" do
+      get :painel, params: { aba: "refeicoes" }
+      expect(assigns(:aba)).to eq("refeicoes")
+    end
+
+    it "aba inválida cai em recargas" do
+      get :painel, params: { aba: "hack" }
+      expect(assigns(:aba)).to eq("recargas")
+    end
+
+    it "totais não somam recargas pendentes" do
+      create(:recarga, estudante: estudante, valor: 100, status: "Aprovada")
+      create(:recarga, :pendente, estudante: estudante, valor: 900)
+      create(:refeicao, estudante: estudante, valor: 12)
+
+      get :painel
+
+      expect(assigns(:total_recargas)).to eq(100.0)
+      expect(assigns(:total_refeicoes)).to eq(12.0)
     end
   end
 end
