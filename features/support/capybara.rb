@@ -14,3 +14,8 @@ Capybara.register_driver :ci_headless_chrome do |app|
 end
 
 Capybara.javascript_driver = :ci_headless_chrome
+
+# features/support/hooks.rb
+After do
+  Capybara.reset_sessions!
+end
