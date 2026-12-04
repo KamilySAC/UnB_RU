@@ -39,5 +39,10 @@ jobs:
       - name: Rodar RSpec
         run: bundle exec rspec
 
+      - name: Configurar Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
       - name: Rodar Cucumber
-        run: bundle exec cucumber --format progress
+        run: bundle exec cucumber --format progress --backtrace
