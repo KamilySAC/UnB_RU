@@ -2,6 +2,10 @@
 require "rails_helper"
 
 RSpec.describe HistoricosController, type: :controller do
+  # O controller responde ao caminho triste renderizando "dashboard/show"
+  # com flash.now[:alert]. Sem render_views, o body fica vazio.
+  render_views
+
   let(:estudante) { create(:estudante) }
 
   before { session[:estudante_id] = estudante.id }
@@ -31,8 +35,8 @@ RSpec.describe HistoricosController, type: :controller do
 
       it "returns 422 with a message" do
         get :exportar_pdf
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to match(/não há movimentações/i)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(flash.now[:alert]).to match(/não há movimentações/i)
       end
     end
 

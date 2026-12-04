@@ -43,8 +43,9 @@ gem "thruster", require: false
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 1.2"
 
+gem "prawn", "~> 2.4"
+
 group :development, :test do
-  gem "factory_bot_rails"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
@@ -64,10 +65,6 @@ group :development, :test do
   gem "rdoc", require: false # gera documentação
 end
 
-gem "cucumber-rails", require: false
-
-gem "database_cleaner"
-
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
@@ -78,5 +75,13 @@ group :test do
   gem "capybara"
   gem "shoulda-matchers", "~> 6.0"
   gem "selenium-webdriver"
+
+  # Test doubles / fixtures
+  gem "factory_bot_rails"
+  gem "rails-controller-testing"
+  # DB cleanup (usado em spec/rails_helper.rb via require "database_cleaner/active_record")
+  gem "database_cleaner-active_record"
+
+  # BDD (opcional; só carrega em test)
+  gem "cucumber-rails", require: false
 end
-gem "prawn", "~> 2.4"

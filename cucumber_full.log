@@ -1,0 +1,497 @@
+warning: parser/current is loading parser/ruby34, which recognizes 3.4.0-dev-compliant syntax, but you are running 3.4.11.
+Please see https://github.com/whitequark/parser#compatibility-with-ruby-mri.
+Using the default profile...
+# language: pt
+Funcionalidade: Histórico global de acessos do campus
+  Como administrador
+  Quero visualizar o histórico completo de todos os acessos do campus,
+  podendo filtrar e agrupar os dados por restaurante e por catraca específica
+  Para ter uma visão gerencial de toda a operação
+
+  Contexto:                                                                              # features/acesso_global.feature:9
+    Dado que estou autenticado como administrador                                        # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E existem os restaurantes "Restaurante 1" e "Restaurante 2" com catracas cadastradas # features/step_definitions/acesso_global_steps.rb:71
+    E existem acessos registrados nas catracas desses restaurantes                       # features/step_definitions/acesso_global_steps.rb:81
+
+  Cenário: Visualizar o histórico completo de acessos do campus (Caminho Feliz)           # features/acesso_global.feature:14
+    Quando acesso o histórico global de acessos                                           # features/step_definitions/acesso_global_steps.rb:120
+    Então devo ver os acessos de todos os restaurantes e de todas as catracas do campus   # features/step_definitions/acesso_global_steps.rb:146
+    E cada acesso deve exibir horário, matrícula do estudante, tarifa e status da catraca # features/step_definitions/acesso_global_steps.rb:150
+
+  Cenário: Visualizar o total consolidado do campus (Caminho Feliz)            # features/acesso_global.feature:19
+    Quando acesso o histórico global de acessos                                # features/step_definitions/acesso_global_steps.rb:120
+    Então devo ver o total de acessos e a arrecadação bruta do campus          # features/step_definitions/acesso_global_steps.rb:156
+    E o total consolidado deve ser a soma dos valores de todos os restaurantes # features/step_definitions/acesso_global_steps.rb:161
+
+  Cenário: Visualizar acessos bloqueados com o motivo (Caminho Feliz) # features/acesso_global.feature:24
+    Dado que houve um acesso bloqueado por "Saldo Insuficiente"       # features/step_definitions/acesso_global_steps.rb:87
+    E houve um acesso bloqueado por "Janela Expirada"                 # features/step_definitions/acesso_global_steps.rb:95
+    Quando acesso o histórico global de acessos                       # features/step_definitions/acesso_global_steps.rb:120
+    Então esses acessos devem aparecer com tarifa "R$ 0,00"           # features/step_definitions/acesso_global_steps.rb:168
+    E o motivo do bloqueio deve estar visível em cada um              # features/step_definitions/acesso_global_steps.rb:175
+
+  Cenário: Filtrar o histórico por restaurante (Caminho Feliz) # features/acesso_global.feature:31
+    Dado que estou no histórico global de acessos              # features/step_definitions/acesso_global_steps.rb:99
+    Quando filtro por "Restaurante 1"                          # features/step_definitions/acesso_global_steps.rb:128
+    Então devo ver apenas os acessos do "Restaurante 1"        # features/step_definitions/acesso_global_steps.rb:181
+
+  Cenário: Filtrar o histórico por catraca específica (Caminho Feliz)   # features/acesso_global.feature:36
+    Dado que estou no histórico global de acessos                       # features/step_definitions/acesso_global_steps.rb:99
+    E filtro por "Restaurante 1"                                        # features/step_definitions/acesso_global_steps.rb:128
+    Quando filtro pela catraca "Catraca 04"                             # features/step_definitions/acesso_global_steps.rb:132
+    Então devo ver apenas os acessos da "Catraca 04" do "Restaurante 1" # features/step_definitions/acesso_global_steps.rb:185
+
+  Cenário: Agrupar o histórico por restaurante (Caminho Feliz)         # features/acesso_global.feature:42
+    Dado que estou no histórico global de acessos                      # features/step_definitions/acesso_global_steps.rb:99
+    Quando agrupo os dados por restaurante                             # features/step_definitions/acesso_global_steps.rb:136
+    Então devo ver uma linha para cada restaurante                     # features/step_definitions/acesso_global_steps.rb:189
+    E cada linha deve exibir acessos, pontualidade e arrecadação bruta # features/step_definitions/acesso_global_steps.rb:195
+    E devo ver o total consolidado de todos os restaurantes            # features/step_definitions/acesso_global_steps.rb:201
+
+  Cenário: Agrupar o histórico por catraca (Caminho Feliz) # features/acesso_global.feature:49
+    Dado que estou no histórico global de acessos          # features/step_definitions/acesso_global_steps.rb:99
+    Quando agrupo os dados por catraca                     # features/step_definitions/acesso_global_steps.rb:140
+    Então devo ver uma linha para cada catraca             # features/step_definitions/acesso_global_steps.rb:208
+    E cada linha deve exibir passagens  e total debitado   # features/step_definitions/acesso_global_steps.rb:212
+
+  Cenário: Informar que não há acessos para o filtro aplicado (Caminho Triste) # features/acesso_global.feature:56
+    Dado que estou no histórico global de acessos                              # features/step_definitions/acesso_global_steps.rb:99
+    E a "Catraca 05" não possui acessos registrados                            # features/step_definitions/acesso_global_steps.rb:103
+    Quando filtro pela catraca "Catraca 05"                                    # features/step_definitions/acesso_global_steps.rb:132
+    Então nenhum acesso deve ser exibido                                       # features/step_definitions/acesso_global_steps.rb:218
+    E devo ser informado que não há acessos para os filtros selecionados       # features/step_definitions/acesso_global_steps.rb:223
+
+  Cenário: Impedir filtro por catraca que não pertence ao restaurante selecionado (Caminho Triste) # features/acesso_global.feature:63
+    Dado que estou no histórico global de acessos                                                  # features/step_definitions/acesso_global_steps.rb:99
+    E a "Catraca 04" pertence ao "Restaurante 1"                                                   # features/step_definitions/acesso_global_steps.rb:107
+    Quando filtro por "Restaurante 2"                                                              # features/step_definitions/acesso_global_steps.rb:128
+    Então a "Catraca 04" não deve estar disponível como opção de filtro                            # features/step_definitions/acesso_global_steps.rb:227
+
+  Cenário: Impedir que o fiscal acesse o histórico global do campus (Caminho Triste) # features/acesso_global.feature:69
+    Dado que estou autenticado como fiscal no aplicativo                             # features/step_definitions/acesso_global_steps.rb:111
+    Quando tento acessar o histórico global de acessos                               # features/step_definitions/acesso_global_steps.rb:124
+    Então não devo poder visualizar acessos de outras catracas                       # features/step_definitions/acesso_global_steps.rb:232
+    E devo ver apenas o histórico local da minha catraca                             # features/step_definitions/acesso_global_steps.rb:237
+
+# language: pt
+Funcionalidade: Autenticação do fiscal no aplicativo (US07)
+  Como funcionário do restaurante
+  Quero fazer login no aplicativo
+  Para autenticar minha sessão e operar o sistema de forma segura
+
+  Contexto:                                                                                # features/autenticar_funcionario.feature:8
+    Dado que existe o fiscal "Fulano D." com matrícula SIAPE "2948102" e senha "Senha@123" # features/step_definitions/autenticacao_steps.rb:28
+    E que o fiscal "Fulano D." também possui o usuário "fulano.fiscal"                     # features/step_definitions/autenticacao_steps.rb:33
+
+  Cenário: Login com credenciais válidas (Caminho Feliz)                 # features/autenticar_funcionario.feature:12
+    Dado que estou na tela "Autenticação do Operador"                    # features/step_definitions/autenticacao_steps.rb:40
+    Quando informo a matrícula SIAPE "2948102" e a senha "Senha@123"     # features/step_definitions/autenticacao_steps.rb:61
+    E clico em "Entrar no Sistema"                                       # features/step_definitions/autenticacao_steps.rb:78
+    Então devo ser autenticado                                           # features/step_definitions/autenticacao_steps.rb:102
+    E devo ser direcionado para a tela "Configuração de Ponto de Acesso" # features/step_definitions/autenticacao_steps.rb:111
+
+  Cenário: Login com os dois tipos de identificador aceitos (Caminho Feliz) # features/autenticar_funcionario.feature:19
+    Dado que estou na tela "Autenticação do Operador"                       # features/step_definitions/autenticacao_steps.rb:40
+    Quando informo o identificador  "2948102" e a senha "Senha@123"         # features/step_definitions/autenticacao_steps.rb:66
+    E clico em "Entrar no Sistema"                                          # features/step_definitions/autenticacao_steps.rb:78
+    Então devo ser autenticado                                              # features/step_definitions/autenticacao_steps.rb:102
+    E devo ser direcionado para a tela "Configuração de Ponto de Acesso"    # features/step_definitions/autenticacao_steps.rb:111
+
+  Cenário: Identificação do funcionário após o login (Caminho Feliz)                              # features/autenticar_funcionario.feature:27
+    Dado que me autentiquei como "Fulano D." com a matrícula SIAPE "2948102"                      # features/step_definitions/autenticacao_steps.rb:45
+    Quando acesso a tela "Configuração de Ponto de Acesso"                                        # features/step_definitions/autenticacao_steps.rb:82
+    Então devo ver "Fulano D." e a matrícula "2948102" identificados como funcionário autenticado # features/step_definitions/autenticacao_steps.rb:127
+
+  @javascript
+  Cenário: Alternar a visibilidade da senha (Caminho Feliz) # features/autenticar_funcionario.feature:32
+Capybara starting Puma...
+* Version 8.1.3, codename: Puma Psychosis
+* Min threads: 0, max threads: 4
+* Listening on http://127.0.0.1:35399
+    Dado que estou na tela "Autenticação do Operador"       # features/step_definitions/autenticacao_steps.rb:40
+    E informei a senha "Senha@123"                          # features/step_definitions/autenticacao_steps.rb:50
+    Quando clico no ícone de visualizar senha               # features/step_definitions/autenticacao_steps.rb:87
+    Então a senha deve ser exibida em texto                 # features/step_definitions/autenticacao_steps.rb:140
+    Quando clico novamente no ícone de visualizar senha     # features/step_definitions/autenticacao_steps.rb:92
+    Então a senha deve voltar a ficar oculta                # features/step_definitions/autenticacao_steps.rb:144
+
+  Cenário: Sessão autenticada dá acesso às telas do aplicativo (Caminho Feliz)                    # features/autenticar_funcionario.feature:40
+    Dado que estou autenticado como fiscal                                                        # features/step_definitions/autenticacao_steps.rb:54
+    Então devo poder acessar "Configuração de Ponto", "Terminal de Validação" e "Histórico Local" # features/step_definitions/autenticacao_steps.rb:133
+
+  Cenário: Logout encerra a sessão (Caminho Feliz)                # features/autenticar_funcionario.feature:44
+    Dado que estou autenticado como fiscal                        # features/step_definitions/autenticacao_steps.rb:54
+    Quando faço logout                                            # features/step_definitions/autenticacao_steps.rb:96
+    Então minha sessão deve ser encerrada                         # features/step_definitions/autenticacao_steps.rb:148
+    E devo ser direcionado para a tela "Autenticação do Operador" # features/step_definitions/autenticacao_steps.rb:111
+
+  Cenário: Impedir login com senha incorreta (Caminho Triste)          # features/autenticar_funcionario.feature:50
+    Dado que estou na tela "Autenticação do Operador"                  # features/step_definitions/autenticacao_steps.rb:40
+    Quando informo a matrícula SIAPE "2948102" e a senha "SenhaErrada" # features/step_definitions/autenticacao_steps.rb:61
+    E clico em "Entrar no Sistema"                                     # features/step_definitions/autenticacao_steps.rb:78
+    Então não devo ser autenticado                                     # features/step_definitions/autenticacao_steps.rb:106
+    E devo ser informado que as credenciais são inválidas              # features/step_definitions/autenticacao_steps.rb:115
+
+  Cenário: Impedir login com identificador não cadastrado (Caminho Triste) # features/autenticar_funcionario.feature:57
+    Dado que estou na tela "Autenticação do Operador"                      # features/step_definitions/autenticacao_steps.rb:40
+    Quando informo a matrícula SIAPE "0000000" e a senha "Senha@123"       # features/step_definitions/autenticacao_steps.rb:61
+    E clico em "Entrar no Sistema"                                         # features/step_definitions/autenticacao_steps.rb:78
+    Então não devo ser autenticado                                         # features/step_definitions/autenticacao_steps.rb:106
+    E devo ser informado que as credenciais são inválidas                  # features/step_definitions/autenticacao_steps.rb:115
+
+  Cenário: Impedir login sem informar a matrícula ou usuário (Caminho Triste)        # features/autenticar_funcionario.feature:64
+    Dado que estou na tela "Autenticação do Operador"                                # features/step_definitions/autenticacao_steps.rb:40
+    Quando deixo o campo de matrícula ou usuário vazio e informo a senha "Senha@123" # features/step_definitions/autenticacao_steps.rb:70
+    E clico em "Entrar no Sistema"                                                   # features/step_definitions/autenticacao_steps.rb:78
+    Então não devo ser autenticado                                                   # features/step_definitions/autenticacao_steps.rb:106
+    E devo ser informado que a matrícula ou usuário é obrigatório                    # features/step_definitions/autenticacao_steps.rb:119
+
+  Cenário: Impedir login sem informar a senha (Caminho Triste)       # features/autenticar_funcionario.feature:71
+    Dado que estou na tela "Autenticação do Operador"                # features/step_definitions/autenticacao_steps.rb:40
+    Quando informo a matrícula SIAPE "2948102" e deixo a senha vazia # features/step_definitions/autenticacao_steps.rb:74
+    E clico em "Entrar no Sistema"                                   # features/step_definitions/autenticacao_steps.rb:78
+    Então não devo ser autenticado                                   # features/step_definitions/autenticacao_steps.rb:106
+    E devo ser informado que a senha é obrigatória                   # features/step_definitions/autenticacao_steps.rb:123
+
+# language: pt
+Funcionalidade: Cadastrar estudante
+    Como estudante
+    Quero me cadastrar no sistema utilizando minha matrícula
+    Para que eu possa criar minha conta de acesso ao RU
+
+  Cenário: Cadastro com informações válidas (Caminho Feliz)  # features/cadastro_usuario.feature:8
+    Dado que informei corretamente minha matrícula           # features/step_definitions/cadastro_usuario_steps.rb:17
+    E inseri meu nome completo                               # features/step_definitions/cadastro_usuario_steps.rb:21
+    E inseri senhas válidas iguais                           # features/step_definitions/cadastro_usuario_steps.rb:25
+    E ainda não possuo cadastro                              # features/step_definitions/cadastro_usuario_steps.rb:30
+    Quando tento realizar meu cadastro                       # features/step_definitions/cadastro_usuario_steps.rb:63
+    Então minha conta deve ser criada com sucesso            # features/step_definitions/cadastro_usuario_steps.rb:77
+    E uma mensagem informando a confirmação deve ser exibida # features/step_definitions/cadastro_usuario_steps.rb:87
+
+  Cenário: Impedir cadastro com senhas diferentes (Caminho Triste)          # features/cadastro_usuario.feature:17
+    Dado que informei duas senhas diferentes                                # features/step_definitions/cadastro_usuario_steps.rb:34
+    E preenchi corretamente o nome e a matrícula                            # features/step_definitions/cadastro_usuario_steps.rb:39
+    Quando tento realizar meu cadastro                                      # features/step_definitions/cadastro_usuario_steps.rb:63
+    Então minha conta não deve ser criada                                   # features/step_definitions/cadastro_usuario_steps.rb:91
+    E uma mensagem informando que as senhas não são iguais deve ser exibida # features/step_definitions/cadastro_usuario_steps.rb:97
+
+  Cenário: Impedir cadastro com preenchimento incompleto (Caminho Triste)                # features/cadastro_usuario.feature:24
+    Dado que deixei pelo menos um campo obrigatório sem preencher                        # features/step_definitions/cadastro_usuario_steps.rb:44
+    Quando tento realizar meu cadastro                                                   # features/step_definitions/cadastro_usuario_steps.rb:63
+    Então minha conta não deve ser criada                                                # features/step_definitions/cadastro_usuario_steps.rb:91
+    E uma mensagem informando que todos os campos devem ser preenchidos deve ser exibida # features/step_definitions/cadastro_usuario_steps.rb:101
+
+  Cenário: Impedir cadastro com matrícula já cadastrada (Caminho Triste)         # features/cadastro_usuario.feature:30
+    Dado que informei uma matrícula que já foi cadastrada                        # features/step_definitions/cadastro_usuario_steps.rb:52
+    Quando tento realizar meu cadastro                                           # features/step_definitions/cadastro_usuario_steps.rb:63
+    Então minha conta não deve ser criada                                        # features/step_definitions/cadastro_usuario_steps.rb:91
+    E uma mensagem informando que a matrícula já foi cadastrada deve ser exibida # features/step_definitions/cadastro_usuario_steps.rb:105
+
+# language: pt
+Funcionalidade: Adicionar créditos à conta
+
+  Contexto:                              # features/creditos.feature:5
+    Dado que estou logado como estudante # features/step_definitions/creditos_step.rb:1
+    E meu saldo atual é de R$ 0,00       # features/step_definitions/creditos_step.rb:6
+
+  Cenário: Adicionar créditos com sucesso via PIX        # features/creditos.feature:9
+    Quando eu escolho a opção de pagamento via PIX       # features/step_definitions/creditos_step.rb:10
+    E eu gero um QR Code de recarga no valor de R$ 50,00 # features/step_definitions/creditos_step.rb:14
+    E eu realizo o pagamento do PIX                      # features/step_definitions/creditos_step.rb:20
+    Então meu saldo deve ser atualizado para +R$ 50,00   # features/step_definitions/creditos_step.rb:24
+    E uma mensagem de sucesso deve ser exibida           # features/step_definitions/creditos_step.rb:28
+
+  Cenário: Adicionar créditos com sucesso via cartão de crédito  # features/creditos.feature:16
+    Quando eu escolho a opção de pagamento via cartão de crédito # features/step_definitions/creditos_step.rb:32
+    E eu insiro os dados de um cartão de crédito válido          # features/step_definitions/creditos_step.rb:36
+    E eu confirmo a recarga no valor de R$ 100,00                # features/step_definitions/creditos_step.rb:46
+    Então meu saldo deve ser atualizado para +R$ 100,00          # features/step_definitions/creditos_step.rb:24
+    E uma mensagem de sucesso deve ser exibida                   # features/step_definitions/creditos_step.rb:28
+
+  Cenário: Tentar adicionar créditos via cartão de crédito com dados inválidos # features/creditos.feature:23
+    Quando eu escolho a opção de pagamento via cartão de crédito               # features/step_definitions/creditos_step.rb:32
+    E eu insiro dados inválidos do cartão de crédito                           # features/step_definitions/creditos_step.rb:41
+    E eu tento confirmar a recarga                                             # features/step_definitions/creditos_step.rb:51
+    Então uma mensagem de erro deve ser exibida                                # features/step_definitions/creditos_step.rb:56
+    E meu saldo não deve ser alterado                                          # features/step_definitions/creditos_step.rb:60
+
+# language: pt
+Funcionalidade: Exportação em PDF do Histórico do Estudante
+  Como estudante
+  Quero poder exportar meu Extrato e Histórico de Refeições como PDF
+  Para poder controlar melhor as minhas finanças
+
+  Cenário: Exportar histórico e extrato do mês atual em PDF com sucesso (Caminho Feliz)            # features/exportar_historico_pdf.feature:8
+    Dado que estou autenticado como estudante                                                      # features/step_definitions/autenticacao_estudante_steps.rb:2
+    E possuo movimentações registradas no mês atual                                                # features/step_definitions/exportar_historico_pdf_steps.rb:2
+    Quando solicito a exportação do meu histórico em PDF                                           # features/step_definitions/exportar_historico_pdf_steps.rb:38
+    Então o arquivo "historico_estudante.pdf" deve ser gerado para download                        # features/step_definitions/exportar_historico_pdf_steps.rb:47
+    E o relatório deve apresentar automaticamente apenas as movimentações do mês atual             # features/step_definitions/exportar_historico_pdf_steps.rb:57
+    E deve exibir os dados do discente, o saldo atual e os totais consumidos e recarregados no mês # features/step_definitions/exportar_historico_pdf_steps.rb:66
+
+  Cenário: Desconsiderar movimentações de meses anteriores na exportação (Caminho Feliz) # features/exportar_historico_pdf.feature:16
+    Dado que estou autenticado como estudante                                            # features/step_definitions/autenticacao_estudante_steps.rb:2
+    E possuo movimentações registradas no mês atual e em meses anteriores                # features/step_definitions/exportar_historico_pdf_steps.rb:13
+    Quando solicito a exportação do meu histórico em PDF                                 # features/step_definitions/exportar_historico_pdf_steps.rb:38
+    Então o arquivo PDF gerado não deve conter os registros de meses anteriores          # features/step_definitions/exportar_historico_pdf_steps.rb:76
+    E os totais calculados devem contabilizar exclusivamente o mês atual                 # features/step_definitions/exportar_historico_pdf_steps.rb:85
+
+  Cenário: Tentar exportar sem movimentações no mês atual (Caminho Triste)       # features/exportar_historico_pdf.feature:23
+    Dado que estou autenticado como estudante                                    # features/step_definitions/autenticacao_estudante_steps.rb:2
+    E não possuo movimentações registradas no mês atual                          # features/step_definitions/exportar_historico_pdf_steps.rb:27
+    Quando tento exportar o histórico em PDF                                     # features/step_definitions/exportar_historico_pdf_steps.rb:38
+    Então nenhum arquivo deve ser baixado                                        # features/step_definitions/exportar_historico_pdf_steps.rb:92
+    E devo visualizar a mensagem "Não há movimentações registradas no mês atual" # features/step_definitions/exportar_historico_pdf_steps.rb:98
+
+# language: pt
+Funcionalidade: Visualizar extrato de recargas e histórico de refeições
+  Como estudante
+  Eu quero visualizar meu extrato de recargas e histórico de refeições
+  Para ter controle sobre meus gastos e utilizações
+
+  Contexto:                                           # features/extrato_historico.feature:8
+    Dado que estou autenticado como estudante         # features/step_definitions/autenticacao_estudante_steps.rb:2
+    E possuo movimentações registradas na minha conta # features/step_definitions/extrato_historico_steps.rb:1
+
+  Cenário: Visualizar extrato de recargas com sucesso               # features/extrato_historico.feature:12
+    Quando eu acesso a opção "Extrato de recargas"                  # features/step_definitions/extrato_historico_steps.rb:14
+    Então devo visualizar a lista de recargas realizadas            # features/step_definitions/extrato_historico_steps.rb:23
+    E cada recarga deve apresentar data, valor e forma de pagamento # features/step_definitions/extrato_historico_steps.rb:27
+    E devo visualizar o total recarregado no período                # features/step_definitions/extrato_historico_steps.rb:32
+
+  Cenário: Visualizar histórico de refeições com sucesso               # features/extrato_historico.feature:18
+    Quando eu acesso a opção "Histórico de refeições"                  # features/step_definitions/extrato_historico_steps.rb:14
+    Então devo visualizar a lista de refeições realizadas              # features/step_definitions/extrato_historico_steps.rb:36
+    E cada refeição deve apresentar data, restaurante e valor debitado # features/step_definitions/extrato_historico_steps.rb:40
+    E devo visualizar o total gasto no período                         # features/step_definitions/extrato_historico_steps.rb:45
+
+  Cenário: Visualizar extrato e histórico em um único painel      # features/extrato_historico.feature:24
+    Quando eu acesso a opção "Meus gastos"                        # features/step_definitions/extrato_historico_steps.rb:14
+    Então devo visualizar as abas "Recargas" e "Refeições"        # features/step_definitions/extrato_historico_steps.rb:49
+    E ao selecionar "Recargas" devo ver o extrato de recargas     # features/step_definitions/extrato_historico_steps.rb:54
+    E ao selecionar "Refeições" devo ver o histórico de refeições # features/step_definitions/extrato_historico_steps.rb:59
+
+  Cenário: Filtrar movimentações por período                           # features/extrato_historico.feature:30
+    Quando eu acesso a opção "Histórico de refeições"                  # features/step_definitions/extrato_historico_steps.rb:14
+    E seleciono o período de "01/10/2026" a "31/10/2026"               # features/step_definitions/extrato_historico_steps.rb:64
+    Então devo visualizar apenas as refeições realizadas nesse período # features/step_definitions/extrato_historico_steps.rb:70
+    E o total gasto deve considerar apenas o período filtrado          # features/step_definitions/extrato_historico_steps.rb:74
+
+  Cenário: Visualizar detalhes de uma recarga                           # features/extrato_historico.feature:36
+    Quando eu acesso a opção "Extrato de recargas"                      # features/step_definitions/extrato_historico_steps.rb:14
+    E seleciono uma recarga da lista                                    # features/step_definitions/extrato_historico_steps.rb:78
+    Então devo visualizar os detalhes da recarga                        # features/step_definitions/extrato_historico_steps.rb:82
+    E os detalhes devem conter data, valor, forma de pagamento e status # features/step_definitions/extrato_historico_steps.rb:86
+
+  Cenário: Visualizar histórico de refeições vazio                                # features/extrato_historico.feature:42
+    Dado que não possuo refeições registradas no período                          # features/step_definitions/extrato_historico_steps.rb:10
+    Quando eu acesso a opção "Histórico de refeições"                             # features/step_definitions/extrato_historico_steps.rb:14
+    Então devo visualizar uma mensagem informando que não há refeições no período # features/step_definitions/extrato_historico_steps.rb:93
+    E o total gasto deve ser R$ 0,00                                              # features/step_definitions/extrato_historico_steps.rb:97
+
+  Cenário: Não visualizar movimentações de outro estudante # features/extrato_historico.feature:48
+    Quando eu acesso a opção "Extrato de recargas"         # features/step_definitions/extrato_historico_steps.rb:14
+    Então devo visualizar apenas as minhas recargas        # features/step_definitions/extrato_historico_steps.rb:101
+    E não devo visualizar recargas de outros estudantes    # features/step_definitions/extrato_historico_steps.rb:105
+
+# language: pt
+Funcionalidade: Gerenciar restaurantes e catracas
+  Como administrador
+  Quero gerenciar restaurantes e suas catracas
+  Para que os funcionários possam selecioná-los na Aplicação de Controle
+
+  Cenário: Cadastrar um restaurante (Caminho Feliz)                               # features/gerenciar_restaurantes.feature:8
+    Dado que estou autenticado como administrador                                 # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    Quando cadastro o restaurante "RU Darcy Ribeiro"                              # features/step_definitions/gerenciar_restaurantes_steps.rb:11
+    Então o restaurante "RU Darcy Ribeiro" deve aparecer na lista de restaurantes # features/step_definitions/gerenciar_restaurantes_steps.rb:17
+    E deve estar disponível na Aplicação de Controle                              # features/step_definitions/gerenciar_restaurantes_steps.rb:21
+
+  Cenário: Adicionar uma catraca a um restaurante (Caminho Feliz)            # features/gerenciar_restaurantes.feature:14
+    Dado que estou autenticado como administrador                            # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E existe o restaurante "RU Darcy Ribeiro"                                # features/step_definitions/gerenciar_restaurantes_steps.rb:26
+    Quando adiciono a catraca "Catraca 01" ao restaurante "RU Darcy Ribeiro" # features/step_definitions/gerenciar_restaurantes_steps.rb:35
+    Então a catraca "Catraca 01" deve aparecer nos detalhes do restaurante   # features/step_definitions/gerenciar_restaurantes_steps.rb:44
+    E deve estar disponível na Aplicação de Controle para esse restaurante   # features/step_definitions/gerenciar_restaurantes_steps.rb:48
+
+  Cenário: Editar um restaurante (Caminho Feliz)              # features/gerenciar_restaurantes.feature:21
+    Dado que estou autenticado como administrador             # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E existe o restaurante "RU Darcy Ribeiro"                 # features/step_definitions/gerenciar_restaurantes_steps.rb:26
+    Quando altero o nome do restaurante para "RU Gama"        # features/step_definitions/gerenciar_restaurantes_steps.rb:53
+    Então o restaurante deve aparecer como "RU Gama" na lista # features/step_definitions/gerenciar_restaurantes_steps.rb:59
+
+  Cenário: Editar uma catraca (Caminho Feliz)                                   # features/gerenciar_restaurantes.feature:27
+    Dado que estou autenticado como administrador                               # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E existe a catraca "Catraca 01" associada ao restaurante "RU Darcy Ribeiro" # features/step_definitions/gerenciar_restaurantes_steps.rb:64
+    Quando altero o estado da catraca para "Offline"                            # features/step_definitions/gerenciar_restaurantes_steps.rb:77
+    Então a catraca deve aparecer como "Offline" nos detalhes do restaurante    # features/step_definitions/gerenciar_restaurantes_steps.rb:83
+
+  Cenário: Impedir cadastro de restaurante sem nome (Caminho Triste) # features/gerenciar_restaurantes.feature:33
+    Dado que estou autenticado como administrador                    # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    Quando tento cadastrar um restaurante sem informar o nome        # features/step_definitions/gerenciar_restaurantes_steps.rb:88
+    Então o restaurante não deve ser cadastrado                      # features/step_definitions/gerenciar_restaurantes_steps.rb:94
+    E devo ser informado que o nome é obrigatório                    # features/step_definitions/gerenciar_restaurantes_steps.rb:98
+
+  Cenário: Impedir cadastro de restaurante com nome já utilizado (Caminho Triste) # features/gerenciar_restaurantes.feature:39
+    Dado que estou autenticado como administrador                                 # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E existe o restaurante "RU Darcy Ribeiro"                                     # features/step_definitions/gerenciar_restaurantes_steps.rb:26
+    Quando tento cadastrar outro restaurante chamado "RU Darcy Ribeiro"           # features/step_definitions/gerenciar_restaurantes_steps.rb:103
+    Então o novo restaurante não deve ser cadastrado                              # features/step_definitions/gerenciar_restaurantes_steps.rb:109
+    E devo ser informado que já existe um restaurante com esse nome               # features/step_definitions/gerenciar_restaurantes_steps.rb:113
+
+  Cenário: Impedir que funcionário cadastre um restaurante (Caminho Triste) # features/gerenciar_restaurantes.feature:46
+    Dado que estou autenticado como funcionário                             # features/step_definitions/gerenciar_restaurantes_steps.rb:6
+    Quando tento acessar o cadastro de restaurantes                         # features/step_definitions/gerenciar_restaurantes_steps.rb:118
+    Então não devo poder cadastrar restaurantes                             # features/step_definitions/gerenciar_restaurantes_steps.rb:122
+
+  Cenário: Impedir adição de catraca a restaurante inexistente (Caminho Triste)   # features/gerenciar_restaurantes.feature:51
+    Dado que estou autenticado como administrador                                 # features/step_definitions/gerenciar_restaurantes_steps.rb:2
+    E não existe o restaurante "RU Inexistente"                                   # features/step_definitions/gerenciar_restaurantes_steps.rb:127
+    Quando tento adicionar a catraca "Catraca 01" ao restaurante "RU Inexistente" # features/step_definitions/gerenciar_restaurantes_steps.rb:132
+    Então a catraca não deve ser cadastrada                                       # features/step_definitions/gerenciar_restaurantes_steps.rb:138
+
+# language: pt
+Funcionalidade: historico catracas
+  Como funcionário
+  Quero visualizar na aplicação de controle o histórico de todos os acessos registrados apenas na catraca que estou gerenciando no momento
+  Para realizar auditorias ou conferências locais de fluxo.
+
+  Cenário: Visualizar o histórico da catraca selecionada                                                           # features/historico_catraca.feature:8
+    Dado que existem acessos registrados na "Catraca 01"                                                           # features/step_definitions/historico_catraca_steps.rb:2
+    Quando acesso a opção "Histórico Local"                                                                        # features/step_definitions/historico_catraca_steps.rb:7
+    Então devo visualizar os acessos registrados nessa catraca                                                     # features/step_definitions/historico_catraca_steps.rb:13
+    E cada registro deve apresentar horário, matricula do discente, modo de validação, tarifa e status da catraca. # features/step_definitions/historico_catraca_steps.rb:17
+
+  Cenário: Não visualizar acessos de outra catraca                                # features/historico_catraca.feature:14
+    Dado que existem acessos registrados nas catracas "Catraca 01" e "Catraca 02" # features/step_definitions/historico_catraca_steps.rb:24
+    Quando acesso o histórico da "Catraca 01"                                     # features/step_definitions/historico_catraca_steps.rb:31
+    Então não devo visualizar registros da "Catraca 02"                           # features/step_definitions/historico_catraca_steps.rb:36
+
+  Cenário: Atualizar o histórico ao trocar de catraca         # features/historico_catraca.feature:19
+    Dado que estou visualizando o histórico da "Catraca 01"   # features/step_definitions/historico_catraca_steps.rb:42
+    Quando seleciono a "Catraca 02" para gerenciar            # features/step_definitions/historico_catraca_steps.rb:50
+    Então devo visualizar apenas os registros da "Catraca 02" # features/step_definitions/historico_catraca_steps.rb:58
+
+  Cenário: Visualizar histórico sem registros                          # features/historico_catraca.feature:24
+    Dado que não existem acessos registrados na catraca selecionada    # features/step_definitions/historico_catraca_steps.rb:72
+    Quando acesso a opção "Histórico Local"                            # features/step_definitions/historico_catraca_steps.rb:7
+    Então devo visualizar uma mensagem informando que não há registros # features/step_definitions/historico_catraca_steps.rb:76
+
+  Cenário: Exibir uma tentativa de acesso negada no histórico                                 # features/historico_catraca.feature:29
+    Dado que uma tentativa de acesso na catraca selecionada foi negada por saldo insuficiente # features/step_definitions/historico_catraca_steps.rb:81
+    Quando acesso a opção "Histórico Local"                                                   # features/step_definitions/historico_catraca_steps.rb:7
+    Então devo visualizar essa tentativa no histórico                                         # features/step_definitions/historico_catraca_steps.rb:91
+    E o status do acesso deve ser "bloqueado"                                                 # features/step_definitions/historico_catraca_steps.rb:95
+    E o motivo da negativa deve ser "Saldo insuficiente"                                      # features/step_definitions/historico_catraca_steps.rb:99
+    E nenhum valor da tentativa deve ser contabilizado no total debitado                      # features/step_definitions/historico_catraca_steps.rb:103
+
+  Cenário: Filtrar o histórico por turno                                             # features/historico_catraca.feature:37
+    Dado que existem acessos registrados em diferentes turnos na catraca selecionada # features/step_definitions/historico_catraca_steps.rb:110
+    Quando filtro o histórico pelo "Almoço do dia x"                                 # features/step_definitions/historico_catraca_steps.rb:118
+    Então devo visualizar apenas os acessos registrados no turno selecionado         # features/step_definitions/historico_catraca_steps.rb:126
+
+  Cenário: Filtrar o histórico por status                               # features/historico_catraca.feature:42
+    Dado que existem acessos liberados e negados na catraca selecionada # features/step_definitions/historico_catraca_steps.rb:136
+    Quando filtro o histórico pelo status "bloqueado"                   # features/step_definitions/historico_catraca_steps.rb:147
+    Então devo visualizar apenas os acessos com status "bloqueado"      # features/step_definitions/historico_catraca_steps.rb:153
+
+# language: pt
+Funcionalidade: Validação de entrada na catraca do RU
+  Como aplicação de controle
+  Quero ler a identificação do aluno, verificar se há saldo, enviar o comando de liberação para a catraca e efetuar o débito da refeição no momento da passagem
+  Para garantir o controle de acesso e a cobrança correta no Restaurante Universitário
+
+  Cenário: Validar entrada de estudante do Grupo I com isenção integral (Caminho Feliz) # features/validacao_entrada.feature:8
+    Dado que o estudante pertence ao "Grupo I" com benefício de isenção integral        # features/step_definitions/validacao_entrada_steps.rb:9
+    E o estudante possui saldo de R$ 0,00                                               # features/step_definitions/validacao_entrada_steps.rb:21
+    Quando a identificação válida do estudante é lida na catraca                        # features/step_definitions/validacao_entrada_steps.rb:91
+    E o estudante gira a catraca                                                        # features/step_definitions/validacao_entrada_steps.rb:110
+    Então a catraca deve ser liberada sem exigir saldo                                  # features/step_definitions/validacao_entrada_steps.rb:133
+    E o saldo do estudante deve permanecer R$ 0,00                                      # features/step_definitions/validacao_entrada_steps.rb:158
+    E o acesso deve ser registrado como isento no turno atual                           # features/step_definitions/validacao_entrada_steps.rb:176
+
+  Esquema do Cenário: Validar entrada com débito correto por turno e grupo tarifário (Caminho Feliz) # features/validacao_entrada.feature:17
+    Dado que o turno atual é "<turno>" e a tarifa para o "<grupo>" é de R$ <tarifa>                  # features/validacao_entrada.feature:18
+    E o aluno possui saldo de R$ <saldo_inicial>                                                     # features/validacao_entrada.feature:19
+    Quando a identificação válida do aluno é lida na catraca                                         # features/validacao_entrada.feature:20
+    E o aluno gira a catraca                                                                         # features/validacao_entrada.feature:21
+    Então a catraca deve ser liberada                                                                # features/validacao_entrada.feature:22
+    E o saldo do aluno deve ser debitado para R$ <saldo_final>                                       # features/validacao_entrada.feature:23
+    E o acesso deve ser registrado no turno atual                                                    # features/validacao_entrada.feature:24
+
+    Exemplos: 
+      | grupo     | turno          | tarifa | saldo_inicial | saldo_final |
+      | Grupo II  | Café da manhã  | 2,00   | 5,00          | 3,00        |
+      | Grupo II  | Almoço         | 4,50   | 10,00         | 5,50        |
+      | Grupo II  | Jantar         | 4,50   | 4,50          | 0,00        |
+      | Grupo IV  | Café da manhã  | 1,50   | 3,00          | 1,50        |
+      | Grupo IV  | Almoço         | 2,50   | 5,00          | 2,50        |
+      | Grupo IV  | Jantar         | 2,50   | 2,50          | 0,00        |
+      | Grupo III | Café da manhã  | 7,05   | 10,00         | 2,95        |
+      | Grupo III | Almoço         | 15,20  | 20,00         | 4,80        |
+      | Grupo III | Jantar         | 15,20  | 15,20         | 0,00        |
+
+  Esquema do Cenário: Impedir entrada de grupo pagante com saldo insuficiente no turno (Caminho Triste) # features/validacao_entrada.feature:38
+    Dado que o turno atual é "<turno>" e a tarifa para o "<grupo>" é de R$ <tarifa>                     # features/validacao_entrada.feature:39
+    E o aluno possui saldo de R$ <saldo_atual>                                                          # features/validacao_entrada.feature:40
+    Quando a identificação do aluno é lida na catraca                                                   # features/validacao_entrada.feature:41
+    Então a catraca deve permanecer bloqueada                                                           # features/validacao_entrada.feature:42
+    E o visor da catraca deve exibir "Saldo insuficiente"                                               # features/validacao_entrada.feature:43
+    E o saldo do aluno deve se manter em R$ <saldo_atual>                                               # features/validacao_entrada.feature:44
+
+    Exemplos: 
+      | grupo     | turno          | tarifa | saldo_atual |
+      | Grupo II  | Café da manhã  | 2,00   | 1,99        |
+      | Grupo II  | Almoço         | 4,50   | 4,49        |
+      | Grupo II  | Jantar         | 4,50   | 0,00        |
+      | Grupo IV  | Café da manhã  | 1,50   | 0,00        |
+      | Grupo IV  | Almoço         | 2,50   | 2,00        |
+      | Grupo IV  | Jantar         | 2,50   | 0,00        |
+      | Grupo III | Café da manhã  | 7,05   | 5,00        |
+      | Grupo III | Almoço         | 15,20  | 10,00       |
+      | Grupo III | Jantar         | 15,20  | 0,00        |
+
+  Cenário: Impedir entrada com identificação não cadastrada (Caminho Triste) # features/validacao_entrada.feature:59
+    Dado que a identificação "999999999" não existe na base de dados         # features/step_definitions/validacao_entrada_steps.rb:58
+    Quando a identificação "999999999" é lida na catraca                     # features/step_definitions/validacao_entrada_steps.rb:101
+    Então a catraca deve permanecer bloqueada                                # features/step_definitions/validacao_entrada_steps.rb:139
+    E o visor da catraca deve exibir "Usuário não encontrado"                # features/step_definitions/validacao_entrada_steps.rb:152
+
+  Cenário: Cancelar liberação por timeout sem giro físico da catraca (Caminho Triste) # features/validacao_entrada.feature:65
+    Dado que o aluno do "Grupo II" possui saldo de R$ 10,00                           # features/step_definitions/validacao_entrada_steps.rb:46
+    E a catraca foi liberada com timeout de 5 segundos                                # features/step_definitions/validacao_entrada_steps.rb:65
+    Quando passam-se 5 segundos sem que o sensor de giro seja acionado                # features/step_definitions/validacao_entrada_steps.rb:116
+    Então a catraca volta a ser bloqueada                                             # features/step_definitions/validacao_entrada_steps.rb:146
+    E nenhum débito deve ser efetuado mantendo o saldo em R$ 10,00                    # features/step_definitions/validacao_entrada_steps.rb:170
+    E o acesso deve ser cancelado                                                     # features/step_definitions/validacao_entrada_steps.rb:189
+
+  Cenário: Impedir dupla entrada no mesmo turno por anti-passback (Caminho Triste) # features/validacao_entrada.feature:73
+    Dado que o aluno possui saldo de R$ 20,00                                      # features/step_definitions/validacao_entrada_steps.rb:21
+    E o aluno já possui uma passagem registrada no turno "Almoço" de hoje          # features/step_definitions/validacao_entrada_steps.rb:74
+    Quando o aluno tenta validar a entrada novamente no mesmo turno "Almoço"       # features/step_definitions/validacao_entrada_steps.rb:122
+    Então a catraca deve permanecer bloqueada                                      # features/step_definitions/validacao_entrada_steps.rb:139
+    E o visor da catraca deve exibir "Refeição já utilizada neste turno"           # features/step_definitions/validacao_entrada_steps.rb:152
+    E o saldo do aluno deve se manter em R$ 20,00                                  # features/step_definitions/validacao_entrada_steps.rb:158
+
+# language: pt
+Funcionalidade: Visualizar cardápio da refeição atual
+    Como estudante
+    Quero visualizar o cardápio da refeição que está sendo servida agora
+    Para conhecer as opções de cardápio padrão, ovolactovegetariano e vegetariano estrito
+
+  Cenário: Visualizar as opções do cardápio da refeição atual (Caminho Feliz)                                      # features/visualizar_cardapio.feature:8
+    Dado que estou logado na plataforma                                                                            # features/step_definitions/visualizar_cardapio_steps.rb:45
+    E existe um cardápio cadastrado para a refeição atual                                                          # features/step_definitions/visualizar_cardapio_steps.rb:54
+    Quando acesso a página inicial                                                                                 # features/step_definitions/visualizar_cardapio_steps.rb:65
+    Então devo visualizar o nome do restaurante e seu horário de funcionamento                                     # features/step_definitions/visualizar_cardapio_steps.rb:72
+    E devo visualizar as opções de cardápio padrão, ovolactovegetariano e vegetariano estrito na seção de cardápio # features/step_definitions/visualizar_cardapio_steps.rb:79
+    E cada opção deve apresentar prato principal, guarnição, salada, sobremesa e bebida                            # features/step_definitions/visualizar_cardapio_steps.rb:88
+
+  Cenário: Informar que não há cardápio cadastrado para a refeição atual (Caminho Triste)             # features/visualizar_cardapio.feature:16
+    Dado que estou logado na plataforma                                                               # features/step_definitions/visualizar_cardapio_steps.rb:45
+    E não existe cardápio cadastrado para a refeição atual                                            # features/step_definitions/visualizar_cardapio_steps.rb:58
+    Quando acesso a página inicial                                                                    # features/step_definitions/visualizar_cardapio_steps.rb:65
+    Então a seção de cardápio deve apresentar uma mensagem informando a indisponibilidade de cardápio # features/step_definitions/visualizar_cardapio_steps.rb:105
+
+76 scenarios (1 pending, 75 passed)
+441 steps (1 pending, 440 passed)
+0m2.670s

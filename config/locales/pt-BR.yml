@@ -1,8 +1,51 @@
 pt-BR:
+  hello: "Olá, mundo"
+
+  # ---------------------------------------------------------------------------
+  # Formatos de data/hora — necessários para `l(objeto, format: :long)` etc.
+  # Baseado no arquivo oficial rails-i18n (pt-BR).
+  # ---------------------------------------------------------------------------
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d de %b"
+      long: "%d de %B de %Y"
+      only_day: "%d"
+
+    day_names: [domingo, segunda-feira, terça-feira, quarta-feira, quinta-feira, sexta-feira, sábado]
+    abbr_day_names: [dom, seg, ter, qua, qui, sex, sáb]
+    month_names:
+      [~, janeiro, fevereiro, março, abril, maio, junho, julho, agosto, setembro, outubro, novembro, dezembro]
+    abbr_month_names: [~, jan, fev, mar, abr, mai, jun, jul, ago, set, out, nov, dez]
+
+  time:
+    formats:
+      default: "%a, %d de %b de %Y, %H:%M:%S %z"
+      short: "%d de %b, %H:%M"
+      long: "%d de %B de %Y, %H:%M"
+      only_time: "%H:%M:%S"
+
+    am: "am"
+    pm: "pm"
+
+  # ---------------------------------------------------------------------------
+  # Mensagens de recarga (já existentes — mantidas)
+  # ---------------------------------------------------------------------------
   recargas:
-    create_cartao:
-      success: "Recarga realizada com sucesso"
-      invalid: "Dados do cartão inválidos"
     confirmar_pix:
       success: "Recarga realizada com sucesso"
-      invalid: "Pagamento não identificado"
+      invalid_token: "Token inválido"
+      reused_token: "Token já utilizado"
+      zero_value: "Valor inválido"
+    create_cartao:
+      invalid: "Dados do cartão inválidos"
+      invalid_value: "Valor deve ser positivo"
+      success: "Recarga realizada com sucesso"
+
+  activerecord:
+    errors:
+      models:
+        recarga:
+          attributes:
+            valor:
+              greater_than: "deve ser maior que zero"

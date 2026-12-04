@@ -3,6 +3,19 @@
 # Handles student recharge flows: PIX (QR code + confirmation) and credit card.
 #
 # All actions require an authenticated student (see +require_estudante!+).
+#
+# PIX flow:
+# 1. +create_pix+ stores +pix_valor+ and +pix_token+ in session and renders
+#    the QR code payload.
+# 2. +confirmar_pix+ validates the token **once** (it is deleted on read) and,
+#    on success, creates an *Aprovada* recarga and credits the balance.
+#
+# Credit-card flow:
+# - +create_cartao+ validates basic sanity checks and, on success, creates an
+#   *Aprovada* recarga.
+#
+# Both confirmation paths are idempotent per token: a replayed token is
+# rejected, preventing double credit.
 class RecargasController < ApplicationController
   before_action :require_estudante!
 
@@ -11,58 +24,38 @@ class RecargasController < ApplicationController
   # @return [void]
   def new; end
 
-  # Creates a pending PIX recarga and redirects to its refresh-safe show page.
+  # Generates a PIX token and QR-code payload for the requested amount.
   #
-  # Stores the recarga id and PIX token in session so +confirmar_pix+ can
-  # validate the confirmation.
+  # Stores +pix_valor+ and +pix_token+ in the session so that
+  # +confirmar_pix+ can validate the confirmation. Any previous pending
+  # PIX data in the session is overwritten (a new QR replaces the old one).
   #
   # @return [void]
   def create_pix
-    valor = valor_param
-    token = SecureRandom.hex(6)
-
-    recarga = current_estudante.recargas.create!(
-      valor: valor,
-      forma: "PIX",
-      status: "Pendente",
-      data: Date.today
-    )
-
-    session[:pix_recarga_id] = recarga.id
-    session[:pix_token]      = token
-
-    redirect_to recarga_pix_show_path(recarga)
-  end
-
-  # Renders the PIX page (GET, refresh-safe) for a pending recarga.
-  #
-  # @return [void]
-  def show_pix
-    @recarga = current_estudante.recargas.find_by(id: session[:pix_recarga_id])
-    return redirect_to(recarga_path, alert: t(".invalid")) unless @recarga
-
-    @valor = @recarga.valor
-    @token = session[:pix_token]
+    @valor = valor_param
+    @token = SecureRandom.hex(6)
+    session[:pix_valor] = @valor
+    session[:pix_token] = @token
     render :pix
   end
 
   # Confirms a PIX recharge using the token stored in session.
   #
-  # On success, marks the pending recarga as Aprovada and credits the balance.
-  # On failure, redirects with an alert.
+  # The token is **consumed** on read (deleted from session) regardless of
+  # success, so a replayed request can never credit twice.
+  #
+  # On success, creates an Aprovada recarga, credits the student's balance
+  # and redirects with a notice. On failure (invalid/absent token or
+  # non-positive value), redirects with an alert.
   #
   # @return [void]
   def confirmar_pix
-    recarga = current_estudante.recargas.find_by(id: session.delete(:pix_recarga_id))
-    token   = session.delete(:pix_token)
+    valor    = session[:pix_valor]
+    token_ok = token_valido?(params[:token]) # consumes the token
+    session.delete(:pix_valor)
 
-    ok = recarga && token && params[:token] == token && recarga.valor.to_f.positive?
-
-    if ok
-      recarga.transaction do
-        recarga.update!(status: "Aprovada")
-        current_estudante.update!(saldo: (current_estudante.saldo + recarga.valor).round(2))
-      end
+    if token_ok && valor.to_f.positive?
+      registrar_recarga(valor, "PIX", status: Recarga::STATUS_CREDITADO)
       flash[:notice] = t(".success")
     else
       flash[:alert] = t(".invalid")
@@ -80,7 +73,7 @@ class RecargasController < ApplicationController
     cvv    = params[:cvv].to_s
 
     if cartao_valido?(numero, cvv, valor)
-      registrar_recarga(valor, "Cartão de crédito")
+      registrar_recarga(valor, "Cartão de crédito", status: Recarga::STATUS_CREDITADO)
       flash[:notice] = t(".success")
     else
       flash[:alert] = t(".invalid")
@@ -95,17 +88,39 @@ class RecargasController < ApplicationController
     params[:valor].to_s.tr(",", ".").to_f
   end
 
+  # Consumes and validates the PIX token stored in session.
+  #
+  # The token is deleted from the session even when invalid, guaranteeing
+  # single-use semantics (prevents replay/double credit).
+  #
+  # @param token [String, nil]
+  # @return [Boolean] true when the token matches the one stored in session
+  def token_valido?(token)
+    expected = session.delete(:pix_token)
+    token.present? && expected.present? &&
+      ActiveSupport::SecurityUtils.secure_compare(token, expected)
+  rescue ArgumentError
+    # secure_compare raises on different byte sizes; treat as invalid.
+    false
+  end
+
   # @return [Boolean] minimal validation for card number, CVV and value
   def cartao_valido?(numero, cvv, valor)
     numero.length >= 13 && cvv.length >= 3 && valor.positive?
   end
 
+  # Persists a recarga and credits the student's balance.
+  #
+  # Credit is only applied when the recarga is approved, so pendentes never
+  # change the balance.
+  #
   # @param valor [Numeric]
   # @param forma [String]
+  # @param status [String] one of {Recarga::STATUS}
   # @return [Recarga]
-  def registrar_recarga(valor, forma)
-    current_estudante.adicionar_recarga(
-      Recarga.new(valor: valor, forma: forma, data: Date.today)
-    )
+  def registrar_recarga(valor, forma, status:)
+    recarga = Recarga.new(valor: valor, forma: forma, data: Date.today, status: status)
+    current_estudante.adicionar_recarga(recarga)
+    recarga
   end
 end

@@ -27,3 +27,4 @@ tmp/cache/bootsnap/*
 /doc/
 /.yardoc/
 /coverage/
+vendor/bundle/

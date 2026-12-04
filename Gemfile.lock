@@ -144,8 +144,6 @@ GEM
       cucumber (>= 7, < 12)
       railties (>= 6.1, < 9)
     cucumber-tag-expressions (8.1.0)
-    database_cleaner (2.1.0)
-      database_cleaner-active_record (>= 2, < 3)
     database_cleaner-active_record (2.2.2)
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0)
@@ -373,6 +371,10 @@ GEM
       activesupport (= 8.1.4.1)
       bundler (>= 1.15.0)
       railties (= 8.1.4.1)
+    rails-controller-testing (1.0.5)
+      actionpack (>= 5.0.1.rc1)
+      actionview (>= 5.0.1.rc1)
+      activesupport (>= 5.0.1.rc1)
     rails-dom-testing (2.3.0)
       activesupport (>= 5.0.0)
       minitest
@@ -594,7 +596,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   cucumber-rails
-  database_cleaner
+  database_cleaner-active_record
   debug
   factory_bot_rails
   fukuzatsu
@@ -607,6 +609,7 @@ DEPENDENCIES
   puma (>= 5.0)
   rack-test (~> 2.1)
   rails (~> 8.1.4)
+  rails-controller-testing
   rdoc
   rspec (~> 3.13)
   rspec-rails

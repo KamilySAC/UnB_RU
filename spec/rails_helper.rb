@@ -1,6 +1,4 @@
-# spec/rails_helper.rb
-require "simplecov"
-SimpleCov.start "rails"
+# frozen_string_literal: true
 
 require "spec_helper"
 
@@ -20,6 +18,9 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 
+# Carrega todos os helpers de spec/support (inclui AuthHelpers).
+Dir[Rails.root.join("spec/support/**/*.rb")].sort.each { |f| require f }
+
 RSpec.configure do |config|
   config.fixture_paths = [ Rails.root.join("spec/fixtures") ]
 
@@ -29,6 +30,22 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
 
+  # ---------------------------------------------------------------------------
+  # Helpers de teste
+  # ---------------------------------------------------------------------------
+  # FactoryBot: disponibiliza `create`, `build`, `build_stubbed`, `attributes_for`
+  # em todos os specs (models, controllers, requests, etc.).
+  config.include FactoryBot::Syntax::Methods
+
+  # Autenticação: usa o helper próprio do projeto (AuthHelpers), que define
+  # `sign_in`/`sign_out` de forma compatível com o mecanismo real de login.
+  # Se o projeto usar Devise, veja a alternativa comentada no final.
+  config.include AuthHelpers, type: :controller
+  config.include AuthHelpers, type: :request
+
+  # ---------------------------------------------------------------------------
+  # DatabaseCleaner
+  # ---------------------------------------------------------------------------
   config.before(:suite) do
     DatabaseCleaner.clean_with(:truncation)
   end
