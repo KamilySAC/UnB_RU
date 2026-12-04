@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 
 require "spec_helper"
 
@@ -18,7 +19,7 @@ rescue ActiveRecord::PendingMigrationError => e
 end
 
 RSpec.configure do |config|
-  config.fixture_paths = [Rails.root.join("spec/fixtures")]
+  config.fixture_paths = [ Rails.root.join("spec/fixtures") ]
 
   # DatabaseCleaner será responsável pela limpeza do banco.
   config.use_transactional_fixtures = false
@@ -26,6 +27,24 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
 
+  # ---------------------------------------------------------------------------
+  # Helpers de teste
+  # ---------------------------------------------------------------------------
+  # FactoryBot: disponibiliza `create`, `build`, `build_stubbed`, `attributes_for`
+  # em todos os specs (models, controllers, requests, etc.).
+  config.include FactoryBot::Syntax::Methods
+
+  # Devise: disponibiliza `sign_in` / `sign_out` em specs de controller.
+  # Se o projeto usa Devise (o spec chama `sign_in estudante`), esta linha é
+  # necessária. Se não usar Devise, pode remover o bloco abaixo.
+  if defined?(Devise)
+    config.include Devise::Test::ControllerHelpers, type: :controller
+    config.include Devise::Test::IntegrationHelpers, type: :request
+  end
+
+  # ---------------------------------------------------------------------------
+  # DatabaseCleaner
+  # ---------------------------------------------------------------------------
   config.before(:suite) do
     DatabaseCleaner.clean_with(:truncation)
   end
