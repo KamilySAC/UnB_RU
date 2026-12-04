@@ -59,13 +59,13 @@ RSpec.describe "Cardápio na página inicial do estudante", type: :request do
   end
 
   context "quando não há cardápio para a refeição atual" do
-    it "informa a indisponibilidade fora do horário de funcionamento" do
+    it "fora do horário, não abre nenhuma refeição automaticamente" do
       travel_to Time.find_zone!("Brasilia").local(2026, 11, 16, 3, 0) do
         get dashboard_path
       end
 
-      expect(response.body).to include(CardapioAtual::MSG_INDISPONIVEL)
-      expect(response.body).not_to include("Frango assado com manjericão")
+      expect(response.body).to include("Frango assado com manjericão")
+      expect(response.body).not_to match(/<details[^>]*\sopen>/)
     end
 
     it "informa a indisponibilidade quando o dia não tem cardápio" do
