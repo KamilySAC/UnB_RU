@@ -27,7 +27,7 @@ class ExtratosController < ApplicationController
     @recarga = current_estudante.recargas.aprovadas.find(params[:id])
   end
 
-  # Renders the tabbed spending panel (recargas / refeições).
+  #  Renders the tabbed spending panel (recargas / refeições).
   #
   # @return [void]
   def painel
