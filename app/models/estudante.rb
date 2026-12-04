@@ -1,27 +1,34 @@
+# frozen_string_literal: true
+
 # Representa o discente ou usuário cadastrado no Restaurante Universitário,
 # armazenando seu grupo tarifário, saldo disponível, credenciais de acesso
 # e relacionamentos com passagens na catraca, recargas e refeições.
+#
+# A student belongs to a tariff group (Grupo I–IV) that determines the price
+# paid per meal shift, and holds a balance (saldo) topped up via recharges.
+#
+# @example Fetching a student's lunch price
+#   estudante.tarifa_para("Almoço") #=> 0.0e0 for Grupo I
 class Estudante < ApplicationRecord
-  # grupos tarifários
+  # Tariff groups recognized by the system.
   GRUPOS = [ "Grupo I", "Grupo II", "Grupo III", "Grupo IV" ].freeze
 
-  # grupos de tarifas
+  # Per-shift prices (in BRL) for each tariff group.
+  #
+  # @return [Hash{String => Hash{String => Float}}]
   TARIFAS = {
-    "Grupo I" => { "Café da manhã" => 0.00, "Almoço" => 0.00, "Jantar" => 0.00 },
-    "Grupo II" => { "Café da manhã" => 2.00, "Almoço" => 4.50, "Jantar" => 4.50 },
+    "Grupo I"   => { "Café da manhã" => 0.00, "Almoço" => 0.00, "Jantar" => 0.00 },
+    "Grupo II"  => { "Café da manhã" => 2.00, "Almoço" => 4.50, "Jantar" => 4.50 },
     "Grupo III" => { "Café da manhã" => 7.05, "Almoço" => 15.20, "Jantar" => 15.20 },
-    "Grupo IV" => { "Café da manhã" => 1.50, "Almoço" => 2.50, "Jantar" => 2.50 }
+    "Grupo IV"  => { "Café da manhã" => 1.50, "Almoço" => 2.50, "Jantar" => 2.50 }
   }.freeze
 
-  # senha criptografada usada no cadastro e no login
   has_secure_password validations: false
 
-  # relacionamentos
   has_many :acessos_catraca, class_name: "AcessoCatraca", dependent: :destroy
   has_many :recargas, dependent: :destroy
   has_many :refeicoes, class_name: "Refeicao", dependent: :destroy
 
-  # validações
   validates :nome, presence: true
   validates :matricula, presence: true, uniqueness: true
   validates :grupo, inclusion: { in: GRUPOS }
@@ -29,6 +36,7 @@ class Estudante < ApplicationRecord
 
   # Verifica se o estudante pertence ao Grupo I (isenção tarifária integral).
   #
+  # Returns true when the student is exempt from meal charges (Grupo I).
   # Sem efeitos colaterais (apenas leitura em memória).
   #
   # @return [Boolean] +true+ caso +grupo+ seja +"Grupo I"+, +false+ para os demais grupos pagantes.
@@ -38,6 +46,7 @@ class Estudante < ApplicationRecord
 
   # Calcula o valor da tarifa aplicável ao estudante de acordo com o turno da refeição.
   #
+  # Returns the meal price for the given shift, based on the student's group.
   # Sem efeitos colaterais (consulta apenas a constante +TARIFAS+ em memória).
   #
   # @param turno [String] nome do turno (+"Café da manhã"+, +"Almoço"+ ou +"Jantar"+).
@@ -48,7 +57,9 @@ class Estudante < ApplicationRecord
 
   # Persiste uma nova recarga associada ao estudante e soma o valor ao saldo atual.
   #
-  # Abre transação inserindo o registro em +recargas+ e somando o valor na coluna +saldo+ em +estudantes+.
+  # Persists the given recharge and adds its value to the student's balance.
+  # Runs inside a database transaction: if saving the recharge fails, the
+  # balance update is rolled back.
   #
   # @param recarga [Recarga] instância de recarga a ser salva e creditada.
   # @return [Recarga] a própria instância de recarga persistida;

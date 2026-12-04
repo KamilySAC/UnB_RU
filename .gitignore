@@ -19,5 +19,16 @@ tmp/cache/bootsnap/*
 /config/master.key
 /config/credentials/*.key
 
+<<<<<<< HEAD
+/doc/
+/.yardoc/
+/coverage/
+
+# Artefatos de documentação e cobertura (não versionar)
+/doc/
+/.yardoc/
+/coverage/
+=======
 
 /coverage/*
+>>>>>>> origin/Sprint_3
