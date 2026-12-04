@@ -370,7 +370,7 @@ GEM
       activestorage (= 8.1.4.1)
       activesupport (= 8.1.4.1)
       bundler (>= 1.15.0)
-      railties (= 8.1.4)
+      railties (= 8.1.4.1)
     rails-controller-testing (1.0.5)
       actionpack (>= 5.0.1.rc1)
       actionview (>= 5.0.1.rc1)
@@ -599,6 +599,7 @@ DEPENDENCIES
   database_cleaner-active_record
   debug
   factory_bot_rails
+  fukuzatsu
   image_processing (~> 1.2)
   importmap-rails
   jbuilder
@@ -609,6 +610,7 @@ DEPENDENCIES
   rack-test (~> 2.1)
   rails (~> 8.1.4)
   rails-controller-testing
+  rdoc
   rspec (~> 3.13)
   rspec-rails
   rubocop-rails-omakase
