@@ -19,7 +19,6 @@ tmp/cache/bootsnap/*
 /config/master.key
 /config/credentials/*.key
 
-<<<<<<< HEAD
 /doc/
 /.yardoc/
 /coverage/
@@ -28,7 +27,3 @@ tmp/cache/bootsnap/*
 /doc/
 /.yardoc/
 /coverage/
-=======
-
-/coverage/*
->>>>>>> origin/Sprint_3

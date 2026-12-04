@@ -1,6 +1,8 @@
+# Exibe o histórico local e permite registrar acessos manuais em uma catraca.
 class AcessosController < ApplicationController
   before_action :set_catraca
 
+  # Lista os acessos da catraca, aplica filtros e calcula os indicadores do dia.
   def index
     base = @catraca.acessos
     acessos_de_hoje = base.where(ocorrido_em: Time.zone.now.all_day)
@@ -29,6 +31,7 @@ class AcessosController < ApplicationController
     @acessos = @acessos.where(turno: params[:turno]) if params[:turno].present?
   end
 
+  # Prepara um acesso liberado com horário atual para o formulário de registro.
   def new
     @acesso = @catraca.acessos.new(
       ocorrido_em: Time.current,
@@ -37,6 +40,7 @@ class AcessosController < ApplicationController
     )
   end
 
+  # Registra um acesso manual se os estados forem válidos e o modelo for consistente.
   def create
     attributes = acesso_params
     unless Acesso.status_acessos.key?(attributes[:status_acesso]) &&

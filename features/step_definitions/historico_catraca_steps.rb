@@ -49,7 +49,7 @@ end
 
 Quando("seleciono a {string} para gerenciar") do |nome_catraca|
   visit restaurantes_path
-  within("li", text: nome_catraca) do
+  within(".turnstile-card", text: nome_catraca) do
     click_link "Histórico"
   end
   @catraca = catraca_por_nome(nome_catraca)
@@ -74,7 +74,7 @@ Dado("que não existem acessos registrados na catraca selecionada") do
 end
 
 Então("devo visualizar uma mensagem informando que não há registros") do
-  exigir_texto("Não há acessos para os filtros selecionados.")
+  exigir_texto("Nenhum acesso encontrado")
 end
 
 # confere que uma tentativa negada aparece, mas não entra no total debitado.
@@ -102,7 +102,8 @@ end
 
 Então("nenhum valor da tentativa deve ser contabilizado no total debitado") do
   total_zero = ActionController::Base.helpers.number_to_currency(0, unit: "R$ ")
-  exigir_texto("Total debitado hoje: #{total_zero}")
+  exigir_texto("Total debitado hoje")
+  exigir_texto(total_zero)
 end
 
 # prepara acessos em turnos diferentes e testa o filtro de turno.

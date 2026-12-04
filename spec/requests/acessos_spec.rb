@@ -74,6 +74,12 @@ RSpec.describe "Acessos", type: :request do
 
       expect(response).to have_http_status(:bad_request)
     end
+
+    it "retorna bad request para uma data inválida" do
+      get catraca_acessos_path(catraca), params: { data: "data-invalida" }
+
+      expect(response).to have_http_status(:bad_request)
+    end
   end
 
   describe "GET /catracas/:catraca_id/acessos/new" do
@@ -129,6 +135,26 @@ RSpec.describe "Acessos", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Motivo da negativa")
+    end
+
+    it "rejeita um status de acesso inválido" do
+      expect do
+        post catraca_acessos_path(catraca),
+             params: { acesso: parametros_validos.merge(status_acesso: "desconhecido") }
+      end.not_to change(Acesso, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Selecione um status válido")
+    end
+
+    it "rejeita um status de catraca inválido" do
+      expect do
+        post catraca_acessos_path(catraca),
+             params: { acesso: parametros_validos.merge(status_catraca: "desconhecido") }
+      end.not_to change(Acesso, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Selecione um status válido")
     end
   end
 end
