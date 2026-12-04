@@ -1,3 +1,5 @@
+# Representa uma catraca associada a um restaurante.
+# Valida nome, piso e estado operacional; impede a remoção se houver acessos.
 class Catraca < ApplicationRecord
   belongs_to :restaurante
   has_many :acessos, dependent: :restrict_with_error

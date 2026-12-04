@@ -1,3 +1,5 @@
+# Representa uma unidade de restaurante e suas catracas cadastradas.
+# Valida os dados operacionais e impede a remoção enquanto houver catracas.
 class Restaurante < ApplicationRecord
   has_many :catracas, dependent: :restrict_with_error
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_163549) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_175000) do
   create_table "acessos", force: :cascade do |t|
     t.integer "catraca_id", null: false
     t.string "matricula_discente", null: false

@@ -1,3 +1,5 @@
+# Registra uma tentativa de passagem em uma catraca, liberada ou bloqueada.
+# Valida os dados do acesso e exige motivo para tentativas bloqueadas.
 class Acesso < ApplicationRecord
   belongs_to :catraca
 

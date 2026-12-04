@@ -81,7 +81,7 @@ Quando('altero o estado da catraca para {string}') do |estado|
 end
 
 Entao('a catraca deve aparecer como {string} nos detalhes do restaurante') do |estado|
-  raise 'O estado atualizado da catraca não apareceu' unless page.has_css?('li', text: /#{Regexp.escape(estado)}/)
+  raise 'O estado atualizado da catraca não apareceu' unless page.has_css?('.turnstile-card .status', text: /#{Regexp.escape(estado)}/)
 end
 
 # Cenário: Impedir cadastro de restaurante sem nome (Caminho Triste).
