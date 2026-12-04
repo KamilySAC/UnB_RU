@@ -10,6 +10,12 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Inicia uma sessão nova para o estudante.
+  def iniciar_sessao_estudante(estudante)
+    reset_session
+    session[:estudante_id] = estudante.id
+  end
+
   # estudante autenticado na sessão (nil quando ninguém está logado)
   def current_estudante
     return @current_estudante if defined?(@current_estudante)

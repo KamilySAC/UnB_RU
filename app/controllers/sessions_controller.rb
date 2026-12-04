@@ -7,20 +7,30 @@ class SessionsController < ApplicationController
   end
 
   def create
-    estudante = Estudante.find_by(matricula: params[:matricula].to_s.strip)
+    estudante = autenticar_estudante
+    return recusar_login unless estudante
 
-    if estudante&.password_digest.present? && estudante.authenticate(params[:senha].to_s)
-      reset_session
-      session[:estudante_id] = estudante.id
-      redirect_to dashboard_path
-    else
-      flash.now[:alert] = MSG_CREDENCIAIS_INVALIDAS
-      render :new, status: :unprocessable_content
-    end
+    iniciar_sessao_estudante(estudante)
+    redirect_to dashboard_path
   end
 
   def destroy
     reset_session
     redirect_to login_path
   end
+
+  private
+
+  def autenticar_estudante
+    estudante = Estudante.find_by(matricula: params[:matricula].to_s.strip)
+    return unless estudante&.password_digest.present?
+
+    estudante.authenticate(params[:senha].to_s) || nil
+  end
+
+  def recusar_login
+    flash.now[:alert] = MSG_CREDENCIAIS_INVALIDAS
+    render :new, status: :unprocessable_content
+  end
+
 end

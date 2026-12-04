@@ -5,24 +5,19 @@ class EstudantesController < ApplicationController
   end
 
   def create
-    dados = cadastro_params
-    @cadastro = CadastroEstudante.new(
-      matricula: dados[:matricula],
-      nome: dados[:nome],
-      senha: dados[:senha],
-      confirmacao_senha: dados[:confirmacao_senha]
-    )
+    @cadastro = CadastroEstudante.new(**dados_cadastro)
+    return render(:new, status: :unprocessable_content) unless @cadastro.call
 
-    if @cadastro.call
-      reset_session
-      session[:estudante_id] = @cadastro.estudante.id
-      redirect_to dashboard_path, notice: CadastroEstudante::MSG_SUCESSO
-    else
-      render :new, status: :unprocessable_content
-    end
+    iniciar_sessao_estudante(@cadastro.estudante)
+    redirect_to dashboard_path, notice: CadastroEstudante::MSG_SUCESSO
   end
 
   private
+
+  def dados_cadastro
+    dados = cadastro_params
+    %i[matricula nome senha confirmacao_senha].index_with { |campo| dados[campo] }
+  end
 
   def cadastro_params
     params.fetch(:estudante, {}).permit(:matricula, :nome, :senha, :confirmacao_senha)
