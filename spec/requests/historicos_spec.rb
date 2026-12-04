@@ -1,3 +1,4 @@
+# spec/requests/historicos_spec.rb
 require "rails_helper"
 
 RSpec.describe "Historicos", type: :request do
@@ -6,8 +7,15 @@ RSpec.describe "Historicos", type: :request do
       nome: "Arthur Santos",
       matricula: "242009990",
       grupo: "Grupo II",
-      saldo: 30.00
+      saldo: 30.00,
+      password: "senha123"           # necessário para o login funcionar
     )
+  end
+
+  # Faz o login real, como o navegador faria.
+  def logar_estudante
+    post login_path, params: { matricula: estudante.matricula, senha: "senha123" }
+    expect(response).to redirect_to(dashboard_path) # sanity check
   end
 
   describe "GET /historico/exportar_pdf" do
@@ -19,6 +27,7 @@ RSpec.describe "Historicos", type: :request do
           status: "Aprovada",
           data: Date.current
         )
+        logar_estudante
       end
 
       it "retorna status 200 com o arquivo PDF para download" do
@@ -35,6 +44,7 @@ RSpec.describe "Historicos", type: :request do
       before do
         estudante.recargas.destroy_all
         estudante.refeicoes.destroy_all
+        logar_estudante
       end
 
       it "retorna status 422 informando a ausência de movimentações" do
