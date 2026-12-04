@@ -139,6 +139,7 @@ body > nav span {
 .history-metric,
 .history-records,
 .auth-card,
+.terminal-card,
 #saldo,
 #cardapio {
   background: var(--surface);
@@ -699,6 +700,21 @@ body > nav span {
 .back-link {
   margin-top: 20px;
 }
+.senha-input-group {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.senha-input-group button {
+  margin-top: 0;
+  white-space: nowrap;
+  background: #eaf0fa;
+  color: var(--brand-blue);
+}
+.senha-input-group button:hover {
+  background: #dde8f8;
+  color: var(--brand-blue);
+}
 
 #saldo {
   display: inline-block;
@@ -807,9 +823,154 @@ details[open] > .botao-turno {
 }
 
 /* =====================================================================
-   6. Responsividade
+   6. Terminal de Validação
+   ===================================================================== */
+.terminal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.terminal-card {
+  padding: 20px 22px;
+}
+.terminal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.terminal-form label,
+.terminal-turnos legend {
+  color: var(--label);
+  font-weight: 800;
+}
+.terminal-form input[type="text"],
+.terminal-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--input-border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.terminal-form input[type="text"]:focus-visible,
+.terminal-form select:focus-visible,
+.terminal-turno-opcao input[type="radio"]:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+.terminal-turnos {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+.terminal-turnos legend {
+  padding: 0 6px;
+  font-size: 12px;
+}
+.terminal-turno-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+.terminal-turno-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.terminal-turno-opcao input[type="radio"] {
+  accent-color: var(--brand-blue);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.terminal-turno-opcao label {
+  font-weight: 700;
+  color: var(--text-body);
+  cursor: pointer;
+}
+.terminal-visor-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+}
+.terminal-visor-registrado,
+.terminal-visor-isento {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.terminal-visor-aguardando_giro {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.terminal-visor-negado,
+.terminal-visor-cancelado {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.terminal-detalhes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+}
+.terminal-detalhes dt {
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.terminal-detalhes dd {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.terminal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.terminal-actions form {
+  margin: 0;
+}
+.terminal-empty {
+  padding: 28px 16px;
+  text-align: center;
+}
+.terminal-records-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.terminal-records-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.terminal-records-header span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   7. Responsividade
    ===================================================================== */
 @media (max-width: 900px) {
+  .terminal-grid {
+    grid-template-columns: 1fr;
+  }
   .history-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -854,7 +1015,8 @@ details[open] > .botao-turno {
   }
   .history-metrics,
   .history-filters,
-  .opcao-cardapio dl {
+  .opcao-cardapio dl,
+  .terminal-detalhes {
     grid-template-columns: 1fr;
   }
   .history-metrics {

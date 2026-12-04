@@ -5,47 +5,40 @@
 #
 # Exports the student's current-month history as a downloadable PDF.
 class HistoricosController < ApplicationController
-  allow_browser versions: :all if respond_to?(:allow_browser)
-
   # GET /historico/exportar_pdf
   #
   # Processa +GET /historico/exportar_pdf+, gerando e enviando o arquivo PDF
   # do mês vigente, ou bloqueando a operação caso não existam movimentações.
   #
-  # Utiliza o estudante autenticado via +session[:estudante_id]+.
-  # Pode definir +flash[:alert]+, redirecionar para +root_path+ ou iniciar o
-  # download do PDF no navegador.
-  #
-  # @return [void] envia o binário +application/pdf+ (+historico_estudante.pdf+)
-  #   com status +200 OK+ quando há movimentações; renderiza texto simples com
-  #   status +422 Unprocessable Entity+ quando não há movimentações no mês; ou
-  #   redireciona (+302+) para +root_path+ caso não exista estudante autenticado.
+  # @return [void] envia o binário +application/pdf+ (+historico_estudante.pdf+) com status +200 OK+ quando há movimentações,
+  #   renderiza a view +dashboard/show+ com notificação em +flash.now[:alert]+ e status +422 Unprocessable Content+
+  #   quando não há movimentações no mês ou redireciona (+302+) para +root_path+ caso não exista estudante autenticado.
   def exportar_pdf
     estudante = current_estudante
-    return redirect_to(root_path, alert: t(".not_authenticated")) unless estudante
+    return redirect_to(root_path, alert: "Você precisa estar autenticado como estudante") unless estudante
 
     gerador = GeradorHistoricoPdf.new(estudante)
-    return render_no_movements unless gerador.possui_movimentacoes?
 
-    send_data gerador.gerar,
-              filename: GeradorHistoricoPdf::NOME_ARQUIVO,
-              type: "application/pdf",
-              disposition: "attachment"
+    # regra: se possuir movimentações no mes atual, faz o download
+    if gerador.possui_movimentacoes?
+      pdf_data = gerador.gerar
+      send_data pdf_data,
+        filename: GeradorHistoricoPdf::NOME_ARQUIVO,
+        type: "application/pdf", # define o tipo de arquivo
+        disposition: "attachment" # força o download
+    else
+      # caminho triste: sem movimentações no mês atual - exibe notificação no próprio dashboard
+      renderizar_sem_movimentacoes(estudante)
+    end
   end
 
   private
 
-  # @return [void]
-  def render_no_movements
-    msg = t(".no_movements")
-    flash[:alert] = msg
-    render plain: msg, status: :unprocessable_entity
-  end
-
-  # Retorna o estudante autenticado na sessão.
-  #
-  # @return [Estudante, nil]
-  def current_estudante
-    @current_estudante ||= Estudante.find_by(id: session[:estudante_id])
+  # exibe o dashboard com alerta quando não há movimentações no mês atual
+  def renderizar_sem_movimentacoes(estudante)
+    @estudante = estudante
+    @cardapio = CardapioAtual.new
+    flash.now[:alert] = "Não há movimentações registradas no mês atual."
+    render "dashboard/show", status: :unprocessable_content
   end
 end
