@@ -100,13 +100,8 @@ class CardapioAtual
 
   # chave do turno em andamento no horário de Brasília (nil fora do funcionamento)
   def turno_atual
-    minutos = (agora.hour * 60) + agora.min
-    TURNOS.find { |_, turno| minutos >= minutos_de(turno[:inicio]) && minutos < minutos_de(turno[:fim]) }&.first
-  end
-
-  def minutos_de(hora)
-    horas, minutos = hora.split(":").map(&:to_i)
-    (horas * 60) + minutos
+    hora = agora.strftime("%H:%M")
+    TURNOS.find { |_, turno| hora >= turno[:inicio] && hora < turno[:fim] }&.first
   end
 
   def horario_de(turno)
@@ -164,19 +159,21 @@ class CardapioAtual
     )
   end
 
-  # o café não tem prato principal nem salada: o complemento do pão faz o papel de prato principal
   def opcao_do_cafe(dados, chave, nome)
-    paes = juntar(Array(dados["panificacao"]), ", ")
-    guarnicao = [ paes, dados["gordura"] ].compact_blank.join(" com ")
-
     Opcao.new(
       nome: nome,
       prato_principal: dados["complemento_#{chave}"],
-      guarnicao: juntar([ guarnicao, dados["opcao_extra"] ]),
+      guarnicao: guarnicao_do_cafe(dados),
       salada: nil,
       sobremesa: dados["fruta"],
       bebida: juntar(Array(dados["bebidas"]))
     )
+  end
+
+  def guarnicao_do_cafe(dados)
+    paes = juntar(Array(dados["panificacao"]), ", ")
+    paes_com_gordura = [ paes, dados["gordura"] ].compact_blank.join(" com ")
+    juntar([ paes_com_gordura, dados["opcao_extra"] ])
   end
 
   def juntar(itens, separador = " e ")
