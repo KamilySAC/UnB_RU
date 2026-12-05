@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_175000) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["restaurante_id", "nome"], name: "index_catracas_on_restaurante_id_and_nome", unique: true
     t.index ["restaurante_id", "piso"], name: "index_catracas_on_restaurante_id_and_piso"
     t.index ["restaurante_id"], name: "index_catracas_on_restaurante_id"
   end
@@ -108,6 +109,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_175000) do
     t.integer "total_pisos", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["nome"], name: "index_restaurantes_on_nome", unique: true
   end
 
   add_foreign_key "acessos", "catracas"
