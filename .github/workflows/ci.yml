@@ -42,9 +42,7 @@ jobs:
       - name: Configurar Chrome
         uses: browser-actions/setup-chrome@v1
         with:
-          # Capybara 3.40 sends origin "*" to Chrome's storage CDP command,
-          # which Chrome 158+ rejects when resetting the browser session.
-          chrome-version: "157"
+          chrome-version: stable
           install-chromedriver: true
 
       - name: Rodar Cucumber

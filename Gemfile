@@ -72,7 +72,7 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  gem "capybara", git: "https://github.com/teamcapybara/capybara.git", ref: "0a1a87bbcee0b1380e3aa547cabc062e35946fdb"
   gem "shoulda-matchers", "~> 6.0"
   gem "selenium-webdriver"
 
