@@ -743,3 +743,67 @@ Para gerar a documentação HTML:
 ```bash
 bundle exec rdoc -o doc app/models/restaurante.rb app/models/catraca.rb app/models/acesso.rb app/controllers/restaurantesController.rb app/controllers/catracas_controller.rb app/controllers/acessos_controller.rb
 ```
+
+## Refatoração, Cobertura e Documentação — Ana Sarah Nagata (242023176)
+
+**Funcionalidades sob responsabilidade:**
+- Cadastro e login do estudante (`EstudantesController`, `SessionsController`, `ApplicationController`, `CadastroEstudante`, `Estudante`)
+- Visualizar cardápio da refeição atual (`DashboardController`, `CardapioAtual`)
+
+### 1. O que foi refatorado (Capítulo 9 — ESaaS)
+A principal técnica foi a **Extração de Método (Extract Method)**, a partir das medições do **Flog** (métrica ABC usada pelo RubyCritic):
+- **`SessionsController#create`:** a conferência das credenciais foi para `autenticar_estudante` e a resposta de erro para `recusar_login`.
+- **`ApplicationController`:** o início da sessão foi centralizado em `iniciar_sessao_estudante`, usado pelo cadastro e pelo login.
+- **`EstudantesController#create`:** a montagem dos dados do formulário foi para `dados_cadastro`, e o erro passou a ser tratado com retorno antecipado.
+- **`CardapioAtual#opcao_do_cafe`:** a montagem do texto de pães, gordura e item extra foi para `guarnicao_do_cafe`.
+- **`CardapioAtual#turno_atual`:** a comparação de horários foi simplificada e o método auxiliar `minutos_de` foi removido.
+
+### 2. Tabela Comparativa Antes vs Depois (ABC Score — Flog)
+Meta exigida: **ABC Score < 20 por método**.
+
+| Classe / Método | Antes | Depois | Status |
+| :--- | :---: | :---: | :---: |
+| `SessionsController#create` | **25.3** | **5.5** | ✅ `< 20` |
+| `CardapioAtual#turno_atual` | **20.8** | **11.3** | ✅ `< 20` |
+| `CardapioAtual#opcao_do_cafe` | **17.5** | **8.8** | ✅ `< 20` |
+| `EstudantesController#create` | **16.8** | **8.8** | ✅ `< 20` |
+| `SessionsController#autenticar_estudante` (novo) | — | **15.0** | ✅ `< 20` |
+| `CardapioAtual#guarnicao_do_cafe` (novo) | — | **9.6** | ✅ `< 20` |
+
+O item `CardapioAtual#none` (19.5) apontado pelo Flog corresponde ao código declarado no corpo da classe (constantes e estruturas), e não a um método.
+
+### 3. Complexidade Ciclomática
+Meta exigida: **< 10 por método**. A maior complexidade encontrada nos arquivos destas funcionalidades foi **5**.
+
+A medição foi feita com o **RuboCop** (`Metrics/CyclomaticComplexity`), porque a gem Saikuro não executa no Ruby 3.4 usado no projeto.
+
+### 4. Cobertura de Testes RSpec (SimpleCov)
+Meta exigida: **> 90% em cada controller e model implementado**.
+
+| Arquivo | Tipo | Cobertura de linhas | Status |
+| :--- | :---: | :---: | :---: |
+| `app/controllers/application_controller.rb` | Controller | **100.00%** | ✅ `> 90%` |
+| `app/controllers/estudantes_controller.rb` | Controller | **100.00%** | ✅ `> 90%` |
+| `app/controllers/sessions_controller.rb` | Controller | **95.00%** | ✅ `> 90%` |
+| `app/controllers/dashboard_controller.rb` | Controller | **100.00%** | ✅ `> 90%` |
+| `app/models/estudante.rb` | Model | **100.00%** | ✅ `> 90%` |
+| `app/services/cadastro_estudante.rb` | Service | **92.68%** | ✅ `> 90%` |
+| `app/services/cardapio_atual.rb` | Service | **100.00%** | ✅ `> 90%` |
+
+### 5. Happy Path e Sad Path
+
+| Funcionalidade | Caminho feliz | Caminhos tristes | Onde está testado |
+| :--- | :--- | :--- | :--- |
+| Cadastro | Conta criada com dados válidos | Senhas diferentes, campo vazio e matrícula repetida | RSpec e `cadastro_usuario.feature` (4 cenários) |
+| Login | Entrada com matrícula e senha corretas | Senha incorreta, matrícula não cadastrada e conta sem senha | RSpec (`spec/requests/sessions_spec.rb`) |
+| Cardápio | Exibe restaurante, horário e as três opções | Cardápio indisponível | RSpec e `visualizar_cardapio.feature` (2 cenários) |
+
+Os arquivos `.feature` já definidos **não foram alterados** na refatoração. Em `spec/requests/cardapio_spec.rb`, o teste de "fora do horário" foi ajustado ao comportamento atual da tela, em que nenhuma refeição é aberta automaticamente.
+
+### 6. Documentação Técnica com RDoc
+Os métodos foram documentados com descrição, argumentos, retornos e efeitos colaterais. O RDoc dos 6 arquivos abaixo indicou **100% documentado** (40 métodos, 0 sem documentação).
+
+### 7. Declaração de Uso de IA (Sprint 3)
+- **Ferramenta Utilizada:** Claude.
+- **Partes do Projeto:** Apoio na refatoração e na wiki.
+- **Uso da ferramenta:** A IA foi usada para sugerir e escrever código e texto e para explicar erros e auxílio na escrita da wiki.
