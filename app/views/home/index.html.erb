@@ -1,0 +1,13 @@
+<% content_for :title, "UnB RU" %>
+
+<main class="student-page auth-card tela-inicial">
+  <h1>UnB RU</h1>
+  <p>Restaurante Universitário da UnB</p>
+
+  <div class="acessos">
+    <%= link_to "Sou estudante", login_path, class: "button button-primary" %>
+    <%= link_to "Sou funcionário", login_funcionario_path, class: "button button-secondary" %>
+  </div>
+
+  <p>Estudante e ainda não tem conta? <%= link_to "Cadastre-se", cadastro_path %></p>
+</main>

@@ -1,0 +1,13 @@
+en:
+  hello: "Hello world"
+
+  recargas:
+    confirmar_pix:
+      success: "Recharge successful"
+      invalid_token: "Invalid token"
+      reused_token: "Token already used"
+      zero_value: "Invalid amount"
+    create_cartao:
+      invalid: "Invalid card data"
+      invalid_value: "Amount must be positive"
+      success: "Recharge successful"
