@@ -43,6 +43,7 @@ jobs:
         uses: browser-actions/setup-chrome@v1
         with:
           chrome-version: stable
+          install-chromedriver: true
 
       - name: Rodar Cucumber
-        run: bundle exec cucumber --format progress --backtrace
+        run: bundle exec cucumber --format pretty --backtrace
