@@ -45,4 +45,4 @@ jobs:
           chrome-version: stable
 
       - name: Rodar Cucumber
-        run: bundle exec cucumber --format progress --backtrace
+        run: bundle exec cucumber --format pretty --backtrace
