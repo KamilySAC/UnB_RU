@@ -652,6 +652,40 @@ body > nav span {
   margin-top: 16px;
 }
 
+/* Histórico global: resumo com 2 cartões, status por cor e linha de total */
+.history-metrics-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.access-status-bloqueado {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.access-status-cancelado {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.history-table tfoot th,
+.history-table tfoot td {
+  border-top: 2px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.history-table tfoot th {
+  text-transform: none;
+}
+.history-filters input[type="submit"] {
+  width: auto;
+  border: 0;
+  background: var(--brand-blue);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.history-filters input[type="submit"]:hover {
+  background: var(--brand-blue-dark);
+}
 /* =====================================================================
    5. Telas do Estudante (Home, Login, Cadastro, Dashboard, Extrato, Cardápio, Recarga)
    ===================================================================== */

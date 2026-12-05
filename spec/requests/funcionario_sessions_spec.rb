@@ -14,6 +14,14 @@ RSpec.describe "Login do funcionário", type: :request do
       expect(response.body).to include("Autenticação do Operador", "Entrar no Sistema")
       expect(response.body).to include('type="password"', 'id="alternar-senha"')
     end
+
+    it "redireciona para a Configuração de Ponto quando já está autenticado" do
+      post login_funcionario_path, params: { identificador: "2948102", senha: "Senha@123" }
+
+      get login_funcionario_path
+
+      expect(response).to redirect_to(configuracao_ponto_path)
+    end
   end
 
   describe "POST /funcionario/login" do
@@ -53,6 +61,24 @@ RSpec.describe "Login do funcionário", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("A senha é obrigatória.")
+    end
+
+    it "autentica por usuário em maiúsculas e com espaços" do
+      post login_funcionario_path, params: { identificador: "  FULANO.FISCAL ", senha: "Senha@123" }
+
+      expect(response).to redirect_to(configuracao_ponto_path)
+    end
+
+    it "mantém o identificador digitado quando o login falha" do
+      post login_funcionario_path, params: { identificador: "2948102", senha: "SenhaErrada" }
+
+      expect(response.body).to include('value="2948102"')
+    end
+
+    it "informa os dois campos obrigatórios quando ambos estão vazios" do
+      post login_funcionario_path, params: { identificador: "", senha: "" }
+
+      expect(response.body).to include("A matrícula ou usuário é obrigatório.", "A senha é obrigatória.")
     end
   end
 

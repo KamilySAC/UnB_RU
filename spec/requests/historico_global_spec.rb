@@ -46,6 +46,12 @@ RSpec.describe "Histórico global de acessos", type: :request do
   context "com fiscal autenticado" do
     before { entrar("2948102", "Senha@123") }
 
+    it "não aceita filtros nem agrupamento: continua sendo mandado ao histórico local" do
+      get historico_global_path, params: { agrupar: "restaurante", restaurante_id: ru1.id }
+
+      expect(response).to redirect_to(historico_local_path)
+    end
+
     it "não mostra o histórico global e leva ao histórico local" do
       get historico_global_path
 

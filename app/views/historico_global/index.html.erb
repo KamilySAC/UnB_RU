@@ -1,120 +1,150 @@
 <% content_for :title, "Histórico Global de Acessos" %>
 
-<main class="container">
-  <h1>Histórico Global de Acessos</h1>
-
-  <%= form_with url: historico_global_path, method: :get do |form| %>
+<main class="history-page">
+  <section class="history-heading">
     <div>
-      <%= form.label :restaurante_id, "Restaurante" %>
-      <%= form.select :restaurante_id,
-                      options_from_collection_for_select(@historico.restaurantes_disponiveis, :id, :nome, @historico.restaurante&.id),
-                      include_blank: "Todos" %>
+      <p class="eyebrow">Visão do administrador</p>
+      <h1>Histórico Global de Acessos</h1>
+      <p class="history-subtitle">Todos os acessos do campus, com filtros por restaurante e catraca.</p>
     </div>
+  </section>
 
-    <div>
-      <%= form.label :catraca_id, "Catraca" %>
-      <%= form.select :catraca_id,
-                      options_for_select(
-                        @historico.catracas_disponiveis.map { |catraca|
-                          [ @historico.restaurante ? catraca.nome : "#{catraca.restaurante.nome} - #{catraca.nome}", catraca.id ]
-                        },
-                        @historico.catraca&.id
-                      ),
-                      include_blank: "Todas" %>
-    </div>
+  <section class="history-metrics history-metrics-duo" aria-label="Resumo do campus">
+    <article class="history-metric">
+      <span class="metric-label">Total de acessos</span>
+      <strong id="total-acessos"><%= @historico.total_acessos %></strong>
+      <small>Liberados, bloqueados e cancelados</small>
+    </article>
+    <article class="history-metric">
+      <span class="metric-label">Arrecadação bruta</span>
+      <strong id="arrecadacao-bruta"><%= formatar_real(@historico.arrecadacao_bruta) %></strong>
+      <small>Somente passagens liberadas</small>
+    </article>
+  </section>
 
-    <div>
-      <%= form.label :agrupar, "Agrupar por" %>
-      <%= form.select :agrupar,
-                      options_for_select([ [ "Restaurante", "restaurante" ], [ "Catraca", "catraca" ] ], @historico.agrupar),
-                      include_blank: "Sem agrupamento" %>
-    </div>
+  <section class="history-records">
+    <%= form_with url: historico_global_path, method: :get, class: "history-filters" do |form| %>
+      <div>
+        <%= form.label :restaurante_id, "Restaurante" %>
+        <%= form.select :restaurante_id,
+                        options_from_collection_for_select(@historico.restaurantes_disponiveis, :id, :nome, @historico.restaurante&.id),
+                        include_blank: "Todos" %>
+      </div>
 
-    <%= form.submit "Filtrar" %>
-  <% end %>
+      <div>
+        <%= form.label :catraca_id, "Catraca" %>
+        <%= form.select :catraca_id,
+                        options_for_select(
+                          @historico.catracas_disponiveis.map { |catraca|
+                            [ @historico.restaurante ? catraca.nome : "#{catraca.restaurante.nome} - #{catraca.nome}", catraca.id ]
+                          },
+                          @historico.catraca&.id
+                        ),
+                        include_blank: "Todas" %>
+      </div>
 
-  <p>Total de acessos: <span id="total-acessos"><%= @historico.total_acessos %></span></p>
-  <p>Arrecadação bruta: <span id="arrecadacao-bruta"><%= formatar_real(@historico.arrecadacao_bruta) %></span></p>
+      <div>
+        <%= form.label :agrupar, "Agrupar por" %>
+        <%= form.select :agrupar,
+                        options_for_select([ [ "Restaurante", "restaurante" ], [ "Catraca", "catraca" ] ], @historico.agrupar),
+                        include_blank: "Sem agrupamento" %>
+      </div>
 
-  <% if @historico.sem_acessos? %>
-    <p>Não há acessos para os filtros selecionados.</p>
-  <% elsif @historico.agrupar == "restaurante" %>
-    <table id="agrupado-restaurante">
-      <thead>
-      <tr>
-        <th>Restaurante</th>
-        <th>Acessos</th>
-        <th>Pontualidade</th>
-        <th>Arrecadação bruta</th>
-      </tr>
-      </thead>
-      <tbody>
-      <% @historico.linhas_por_restaurante.each do |linha| %>
-        <tr>
-          <td><%= linha.nome %></td>
-          <td><%= linha.acessos %></td>
-          <td><%= formatar_pontualidade(linha.pontualidade) %></td>
-          <td><%= formatar_real(linha.arrecadacao) %></td>
-        </tr>
-      <% end %>
-      </tbody>
-      <tfoot>
-      <% total = @historico.totais %>
-      <tr>
-        <th>Total consolidado</th>
-        <td><%= total.acessos %></td>
-        <td><%= formatar_pontualidade(total.pontualidade) %></td>
-        <td><%= formatar_real(total.arrecadacao) %></td>
-      </tr>
-      </tfoot>
-    </table>
-  <% elsif @historico.agrupar == "catraca" %>
-    <table id="agrupado-catraca">
-      <thead>
-      <tr>
-        <th>Catraca</th>
-        <th>Passagens</th>
-        <th>Total debitado</th>
-      </tr>
-      </thead>
-      <tbody>
-      <% @historico.linhas_por_catraca.each do |linha| %>
-        <tr>
-          <td><%= linha.nome %></td>
-          <td><%= linha.passagens %></td>
-          <td><%= formatar_real(linha.arrecadacao) %></td>
-        </tr>
-      <% end %>
-      </tbody>
-    </table>
-  <% else %>
-    <table id="acessos-globais">
-      <thead>
-      <tr>
-        <th>Horário</th>
-        <th>Restaurante</th>
-        <th>Catraca</th>
-        <th>Matrícula</th>
-        <th>Tarifa</th>
-        <th>Status</th>
-        <th>Status da catraca</th>
-        <th>Motivo do bloqueio</th>
-      </tr>
-      </thead>
-      <tbody>
-      <% @historico.acessos.each do |acesso| %>
-        <tr>
-          <td><%= l(acesso.ocorrido_em, format: "%d/%m/%Y %H:%M") %></td>
-          <td><%= acesso.catraca.restaurante.nome %></td>
-          <td><%= acesso.catraca.nome %></td>
-          <td><%= acesso.matricula_discente %></td>
-          <td><%= formatar_real(tarifa_cobrada(acesso)) %></td>
-          <td><%= acesso.status_acesso.humanize %></td>
-          <td><%= acesso.status_catraca.humanize %></td>
-          <td><%= acesso.motivo_negativa %></td>
-        </tr>
-      <% end %>
-      </tbody>
-    </table>
-  <% end %>
+      <div class="history-filter-actions">
+        <%= form.submit "Filtrar", class: "button button-primary" %>
+        <%= link_to "Limpar", historico_global_path, class: "button button-secondary" %>
+      </div>
+    <% end %>
+
+    <% if @historico.sem_acessos? %>
+      <div class="history-empty">
+        <strong>Não há acessos para os filtros selecionados.</strong>
+        <span>Altere os filtros ou limpe a busca para ver outros registros.</span>
+      </div>
+    <% elsif @historico.agrupar == "restaurante" %>
+      <div class="history-table-wrap">
+        <table id="agrupado-restaurante" class="history-table">
+          <thead>
+          <tr>
+            <th>Restaurante</th>
+            <th>Acessos</th>
+            <th>Pontualidade</th>
+            <th>Arrecadação bruta</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @historico.linhas_por_restaurante.each do |linha| %>
+            <tr>
+              <td><%= linha.nome %></td>
+              <td><%= linha.acessos %></td>
+              <td><%= formatar_pontualidade(linha.pontualidade) %></td>
+              <td><%= formatar_real(linha.arrecadacao) %></td>
+            </tr>
+          <% end %>
+          </tbody>
+          <tfoot>
+          <% total = @historico.totais %>
+          <tr>
+            <th>Total consolidado</th>
+            <td><%= total.acessos %></td>
+            <td><%= formatar_pontualidade(total.pontualidade) %></td>
+            <td><%= formatar_real(total.arrecadacao) %></td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+    <% elsif @historico.agrupar == "catraca" %>
+      <div class="history-table-wrap">
+        <table id="agrupado-catraca" class="history-table">
+          <thead>
+          <tr>
+            <th>Catraca</th>
+            <th>Passagens</th>
+            <th>Total debitado</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @historico.linhas_por_catraca.each do |linha| %>
+            <tr>
+              <td><%= linha.nome %></td>
+              <td><%= linha.passagens %></td>
+              <td><%= formatar_real(linha.arrecadacao) %></td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="history-table-wrap">
+        <table id="acessos-globais" class="history-table">
+          <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Restaurante</th>
+            <th>Catraca</th>
+            <th>Matrícula</th>
+            <th>Tarifa</th>
+            <th>Status</th>
+            <th>Status da catraca</th>
+            <th>Motivo do bloqueio</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @historico.acessos.each do |acesso| %>
+            <tr>
+              <td><%= l(acesso.ocorrido_em, format: "%d/%m/%Y %H:%M") %></td>
+              <td><%= acesso.catraca.restaurante.nome %></td>
+              <td><%= acesso.catraca.nome %></td>
+              <td><%= acesso.matricula_discente %></td>
+              <td><%= formatar_real(tarifa_cobrada(acesso)) %></td>
+              <td><span class="access-status access-status-<%= acesso.status_acesso %>"><%= acesso.status_acesso.humanize %></span></td>
+              <td><%= acesso.status_catraca.humanize %></td>
+              <td><%= acesso.motivo_negativa.presence || "—" %></td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
 </main>

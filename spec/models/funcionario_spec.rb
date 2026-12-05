@@ -8,6 +8,30 @@ RSpec.describe Funcionario, type: :model do
     }.merge(attrs))
   end
 
+  describe "#fiscal? e #administrador?" do
+    it "reconhece o papel fiscal" do
+      expect(funcionario(papel: "fiscal")).to be_fiscal
+      expect(funcionario(papel: "fiscal")).not_to be_administrador
+    end
+
+    it "reconhece o papel administrador" do
+      expect(funcionario(papel: "administrador")).to be_administrador
+      expect(funcionario(papel: "administrador")).not_to be_fiscal
+    end
+  end
+
+  describe ".autenticar com valores em branco" do
+    before { funcionario.save! }
+
+    it "retorna nil com identificador vazio" do
+      expect(Funcionario.autenticar("", "Senha@123")).to be_nil
+    end
+
+    it "retorna nil com senha vazia ou nula" do
+      expect(Funcionario.autenticar("2948102", "")).to be_nil
+      expect(Funcionario.autenticar("2948102", nil)).to be_nil
+    end
+  end
   describe "validações" do
     it "é válido com todos os dados" do
       expect(funcionario).to be_valid
